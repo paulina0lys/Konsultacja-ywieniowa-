@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warsztaty – Język bez stygmatyzacji</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --g:#1a5c38;--gm:#2e7d52;--gl:#d6efe0;
+  --go:#c8973a;--gol:#fdf3e0;
+  --r:#a32d2d;--rl:#fcebeb;
+  --b:#1565c0;--bl:#e3f0fb;
+  --w:#633806;--wl:#faeeda;
+  --tx:#1a1a2e;--mt:#5a5a6a;
+  --bd:#d0d0d0;--bg:#f7f7f5;--cd:#fff;
+  --rad:12px;--rs:8px;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:18px;min-height:100vh}
+.screen{max-width:1060px;margin:0 auto;padding:1.5rem 2rem 4rem}
+.top-bar{display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap}
+.nav-dots{display:flex;gap:5px;flex-wrap:wrap}
+.nd{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--bd);background:var(--cd);cursor:pointer;font-size:12px;font-weight:700;color:var(--mt);transition:all .15s}
+.nd:hover{border-color:var(--gm);color:var(--gm)}
+.nd.active{background:var(--g);border-color:var(--g);color:#fff}
+.nd.done{background:var(--gl);border-color:var(--gm);color:var(--g)}
+.prog{flex:1;min-width:100px;height:5px;background:#e0e0e0;border-radius:10px;overflow:hidden}
+.pf{height:100%;background:var(--g);border-radius:10px;transition:width .4s}
+.tbadge{background:var(--gol);color:var(--w);border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700;border:1px solid var(--go)}
+.sb{display:flex;align-items:stretch;border-radius:var(--rad);overflow:hidden;margin:0 0 1.25rem;border:1px solid var(--bd)}
+.sb-nr{background:var(--go);color:#fff;font-size:26px;font-weight:700;padding:.55rem 1.1rem;display:flex;align-items:center;min-width:56px;justify-content:center}
+.sb-t{background:var(--gol);color:var(--g);font-size:19px;font-weight:600;padding:.65rem 1.1rem;display:flex;align-items:center;flex:1}
+.card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rad);padding:1.1rem 1.4rem;margin-bottom:1.1rem}
+.ci{background:#e8f2fc;border:1px solid #9fc0e8;border-radius:var(--rad);padding:1.1rem 1.4rem;margin-bottom:1.1rem}
+.cs{background:var(--gl);border:1px solid #9fc8a0;border-radius:var(--rad);padding:1.1rem 1.4rem;margin-bottom:1.1rem}
+.cw{background:var(--wl);border:1px solid #e0b870;border-radius:var(--rad);padding:1.1rem 1.4rem;margin-bottom:1.1rem}
+.lbl{font-size:12px;font-weight:700;color:var(--mt);text-transform:uppercase;letter-spacing:.05em;margin-bottom:.5rem}
+h2{font-size:22px;font-weight:600;margin:1.25rem 0 .6rem;color:var(--g)}
+p{font-size:17px;line-height:1.75;margin-bottom:.4rem}
+ul{padding-left:1.3rem;margin:.35rem 0}
+li{font-size:17px;line-height:1.75;margin-bottom:.2rem}
+.qblock{border:1px solid var(--bd);border-radius:var(--rad);margin-bottom:1.25rem;overflow:hidden}
+.qhead{background:var(--b);color:#fff;padding:.85rem 1.2rem;font-size:17px;font-weight:600;line-height:1.45}
+.qnr{font-size:11px;opacity:.7;margin-bottom:.2rem;letter-spacing:.06em;text-transform:uppercase}
+.qopts{padding:.65rem .75rem}
+.qopt{display:flex;align-items:flex-start;gap:11px;padding:.6rem .9rem;border-radius:var(--rs);cursor:pointer;transition:background .12s;margin-bottom:5px;border:1.5px solid transparent;font-size:16px;line-height:1.5}
+.qopt:hover{background:#f0f5ff}
+.qopt input{width:18px;height:18px;margin-top:2px;accent-color:var(--b);cursor:pointer;flex-shrink:0}
+.qopt.ok{background:var(--gl);border-color:var(--gm)}
+.qopt.err{background:var(--rl);border-color:var(--r)}
+.qfb{border-top:1px solid var(--bd);padding:.7rem 1.2rem;font-size:15px;line-height:1.65;display:none}
+.qfb.show{display:block}
+.qfb.ok{background:var(--gl);color:var(--g)}
+.qfb.err{background:var(--rl);color:var(--r)}
+.score-row{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.score-card{background:var(--cd);border:1px solid var(--bd);border-radius:var(--rs);padding:.45rem .9rem;text-align:center;min-width:90px}
+.score-n{font-size:22px;font-weight:700;color:var(--g)}
+.score-l{font-size:12px;color:var(--mt);margin-top:1px}
+.vbtn{width:100%;text-align:left;padding:.65rem 1rem;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);cursor:pointer;font-size:17px;color:var(--tx);transition:all .15s;margin-bottom:5px;display:block}
+.vbtn:hover{border-color:var(--gm);background:#f4faf7}
+.vbtn.voted{background:var(--bl);border-color:var(--b);font-weight:700}
+.vbtn:disabled{cursor:default}
+.rpanel{margin:.5rem .75rem .75rem;padding:.9rem;background:var(--bg);border-radius:var(--rs);border:1px solid var(--bd)}
+.bw{margin:.35rem 0}
+.bl2{display:flex;justify-content:space-between;font-size:14px;color:var(--mt);margin-bottom:3px}
+.bt{height:13px;background:#e0e0e0;border-radius:20px;overflow:hidden}
+.bf{height:100%;background:var(--gm);border-radius:20px;transition:width .6s}
+.bp{font-weight:700;color:var(--g)}
+.vh{background:var(--wl);border-top:1px solid #e0b870;padding:.65rem 1.2rem;font-size:15px;color:var(--w);display:none;line-height:1.65}
+.vh.show{display:block}
+.snwbw{display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem}
+.snwb{padding:5px 14px;border-radius:6px;font-size:14px;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .12s}
+.snwb.S{border-color:var(--r);color:var(--r);background:transparent}
+.snwb.S.act{background:var(--rl)}
+.snwb.N{border-color:var(--w);color:var(--w);background:transparent}
+.snwb.N.act{background:var(--wl)}
+.snwb.W{border-color:var(--gm);color:var(--g);background:transparent}
+.snwb.W.act{background:var(--gl)}
+.snwfb{display:none;margin-top:.55rem;font-size:15px;line-height:1.6;padding:.5rem .75rem;border-radius:var(--rs)}
+.snwfb.ok{background:var(--gl);color:var(--g)}
+.snwfb.err{background:var(--rl);color:var(--r)}
+.cc{border-left:4px solid var(--gm);padding:.85rem 1rem;margin-bottom:.9rem;background:#f4faf7;border-radius:0 var(--rs) var(--rs) 0}
+.cnr{font-size:12px;font-weight:700;color:var(--gm);margin-bottom:.35rem;text-transform:uppercase;letter-spacing:.05em}
+.cq{font-style:italic;font-size:18px;line-height:1.7;margin-bottom:.55rem}
+.cpyt{font-size:14px;color:var(--mt);padding:.15rem 0 .15rem .7rem;border-left:2px solid var(--bd);margin-bottom:.2rem}
+.rbtn{margin-top:.5rem;padding:4px 12px;border-radius:var(--rs);border:1px solid var(--bd);background:transparent;cursor:pointer;font-size:13px;color:var(--mt)}
+.rbtn:hover{background:#f0f0f0}
+.kp{margin-top:.45rem;padding:.65rem .9rem;background:var(--wl);border:1px solid #e0b870;border-radius:var(--rs);font-size:15px;color:var(--w);display:none;line-height:1.6}
+.kp.show{display:block}
+.tc{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.cs2{background:var(--rl);border:1px solid #f09595;border-radius:var(--rs);padding:.65rem .9rem}
+.cn2{background:var(--wl);border:1px solid #e0b870;border-radius:var(--rs);padding:.65rem .9rem}
+.cw2{background:var(--gl);border:1px solid #97c459;border-radius:var(--rs);padding:.65rem .9rem}
+.ch{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.35rem}
+.cs2 .ch{color:var(--r)}.cn2 .ch{color:var(--w)}.cw2 .ch{color:var(--g)}
+.cb{font-size:14px;font-style:italic;line-height:1.55}
+.cr{display:flex;align-items:flex-start;gap:11px;padding:.55rem .2rem;border-bottom:1px solid #ececec}
+.cr:last-child{border-bottom:none}
+.cbox{width:21px;height:21px;border:2px solid var(--bd);border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:3px;transition:all .15s;font-size:13px}
+.cbox.ck{background:var(--gm);border-color:var(--gm);color:#fff}
+.cnrx{font-size:14px;font-weight:700;color:var(--mt);min-width:22px}
+.ctx{font-size:16px;line-height:1.65}
+.gtw{display:flex;gap:5px;margin-bottom:.9rem}
+.gt{padding:4px 16px;border-radius:20px;border:1.5px solid var(--bd);background:transparent;font-size:14px;font-weight:700;cursor:pointer;color:var(--mt);transition:all .15s}
+.gt.act{background:var(--g);border-color:var(--g);color:#fff}
+.gc{display:none}.gc.show{display:block}
+.ifield{width:100%;padding:.55rem .85rem;border:1px solid var(--bd);border-radius:var(--rs);background:var(--cd);font-size:15px;color:var(--tx);resize:vertical;min-height:58px;margin-top:.3rem;font-family:inherit}
+.ifield:focus{outline:2px solid var(--gm);border-color:transparent}
+.tl{border-radius:var(--rad);overflow:hidden;border:1px solid var(--bd);margin-bottom:1.1rem}
+.tr{display:grid;grid-template-columns:85px 185px 1fr;border-bottom:1px solid var(--bd)}
+.tr:last-child{border-bottom:none}
+.tt{background:var(--gm);color:#fff;padding:.65rem .85rem;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center}
+.ta{background:var(--gl);color:var(--g);padding:.65rem .85rem;font-size:14px;font-weight:600;display:flex;align-items:center}
+.td{padding:.65rem .85rem;font-size:14px;display:flex;align-items:center}
+.nbtns{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:2rem}
+.nbtn{padding:.6rem 1.6rem;border-radius:var(--rs);border:1.5px solid var(--bd);background:var(--cd);cursor:pointer;font-size:16px;font-weight:600;color:var(--tx);transition:all .15s}
+.nbtn:hover{background:#f0f0f0}
+.nbtn.pri{background:var(--g);border-color:var(--g);color:#fff}
+.nbtn.pri:hover{background:var(--gm)}
+.nbtn:disabled{opacity:.3;cursor:not-allowed}
+.blbl{font-size:13px;font-weight:700;color:var(--gm);letter-spacing:.05em;text-transform:uppercase}
+.divider{height:1px;background:var(--bd);margin:1.5rem 0}
+</style>
+</head>
+<body>
+<div class="screen">
+<div class="top-bar">
+  <div class="nav-dots" id="navDots"></div>
+  <div class="prog"><div class="pf" id="pf"></div></div>
+  <span class="tbadge" id="tbadge"></span>
+</div>
+<div id="content"></div>
+<div class="nbtns">
+  <button class="nbtn" id="bprev" onclick="nav(-1)">&#8592; Poprzedni</button>
+  <span class="blbl" id="blbl"></span>
+  <button class="nbtn pri" id="bnext" onclick="nav(1)">Następny &#8594;</button>
+</div>
+</div>
+<script>
+const votes={}, qs={};
+
+function vblock(id,q,opts,hint){
+  return `<div class="qblock" id="vb_${id}">
+    <div class="qhead"><div class="qnr">Pytanie</div>${q}</div>
+    <div id="vo_${id}" style="padding:.65rem .75rem">${opts.map((o,i)=>`<button class="vbtn" onclick="castVote('${id}',${i},${opts.length})">${o}</button>`).join('')}</div>
+    <div id="vr_${id}" style="display:none"></div>
+    <div class="vh" id="vh_${id}">${hint}</div>
+  </div>`;
+}
+
+function castVote(id,idx,total){
+  if(!votes[id]) votes[id]=new Array(total).fill(0);
+  votes[id][idx]++;
+  const btns=document.querySelectorAll(`#vo_${id} .vbtn`);
+  btns.forEach((b,i)=>{b.classList.toggle('voted',i===idx);b.disabled=true;});
+  const tot=votes[id].reduce((a,b)=>a+b,0);
+  const res=document.getElementById('vr_'+id);
+  res.innerHTML=`<div class="rpanel"><div class="lbl">Wyniki głosowania</div>`+
+    Array.from(btns).map((b,i)=>{
+      const pct=tot?Math.round(votes[id][i]/tot*100):0;
+      return `<div class="bw"><div class="bl2"><span>${b.textContent}</span><span class="bp">${pct}%</span></div><div class="bt"><div class="bf" style="width:${pct}%"></div></div></div>`;
+    }).join('')+'</div>';
+  res.style.display='block';
+  document.getElementById('vh_'+id).classList.add('show');
+}
+
+function qblock(qid,nr,q,opts,correct,fb_ok,fb_err){
+  const sid=qid+'_'+nr;
+  qs[sid]={done:false,ok:false};
+  return `<div class="qblock">
+    <div class="qhead"><div class="qnr">Pytanie ${nr}</div>${q}</div>
+    <div class="qopts" id="qo_${sid}">${opts.map((o,i)=>`<label class="qopt" id="ql_${sid}_${i}"><input type="radio" name="${sid}" value="${i}" onchange="checkQ('${qid}','${sid}',${i},${correct},${opts.length})"><span>${o}</span></label>`).join('')}</div>
+    <div class="qfb" id="qf_${sid}"></div>
+  </div>`;
+}
+
+function checkQ(qid,sid,idx,correct,total){
+  if(qs[sid]&&qs[sid].done) return;
+  qs[sid].done=true; qs[sid].ok=(idx===correct);
+  for(let i=0;i<total;i++){
+    const el=document.getElementById(`ql_${sid}_${i}`);
+    if(!el) continue;
+    if(i===correct) el.classList.add('ok');
+    else if(i===idx&&idx!==correct) el.classList.add('err');
+    el.querySelector('input').disabled=true;
+  }
+  const fb=document.getElementById('qf_'+sid);
+  const ok=idx===correct;
+  fb.className='qfb '+(ok?'ok':'err')+' show';
+  fb.innerHTML=ok?(FB[qid]?.[sid.split('_')[1]]?.ok||'Poprawnie.'):(FB[qid]?.[sid.split('_')[1]]?.err||'Niepoprawnie.');
+  updateScore(qid);
+}
+
+function updateScore(qid){
+  const keys=Object.keys(qs).filter(k=>k.startsWith(qid+'_'));
+  const done=keys.filter(k=>qs[k].done).length;
+  const ok=keys.filter(k=>qs[k].ok).length;
+  const el=document.getElementById('score_'+qid);
+  if(el) el.innerHTML=`Odpowiedziano: ${done}/20 &nbsp;|&nbsp; Poprawnie: <strong>${ok}</strong>`;
+}
+
+function snwCard(uid,t,ans,uzas_ok,uzas_err){
+  return `<div class="card">
+    <p style="font-style:italic;margin-bottom:.55rem">${t}</p>
+    <div class="snwbw" id="${uid}">
+      <button class="snwb.S" onclick="pickSNW('${uid}','S','${ans}',\`${uzas_ok}\`,\`${uzas_err}\`)">S — stygmatyzujący</button>
+      <button class="snwb N" onclick="pickSNW('${uid}','N','${ans}',\`${uzas_ok}\`,\`${uzas_err}\`)">N — neutralny</button>
+      <button class="snwb W" onclick="pickSNW('${uid}','W','${ans}',\`${uzas_ok}\`,\`${uzas_err}\`)">W — wspierający</button>
+    </div>
+    <div class="snwfb" id="${uid}_fb"></div>
+  </div>`;
+}
+function pickSNW(uid,val,ans,uzas_ok,uzas_err){
+  document.querySelectorAll(`#${uid} .snwb`).forEach(b=>{b.classList.remove('act');b.disabled=true;});
+  document.querySelector(`#${uid} .${val}`).classList.add('act');
+  const fb=document.getElementById(uid+'_fb');
+  const ok=val===ans;
+  fb.className='snwfb '+(ok?'ok':'err');fb.style.display='block';
+  fb.innerHTML=`<strong>${ok?'Poprawnie.':'Niepoprawnie. Odpowiedź: '+ans+'.'}</strong> `+(ok?uzas_ok:uzas_err);
+}
+function revKey(btn){
+  const p=btn.nextElementSibling;p.classList.toggle('show');
+  btn.textContent=p.classList.contains('show')?'Ukryj odpowiedź':'Pokaż odpowiedź';
+}
+function togChk(i){
+  const b=document.getElementById('chk'+i);b.classList.toggle('ck');
+  b.innerHTML=b.classList.contains('ck')?'&#10003;':'';
+}
+function switchGrp(g,btn){
+  document.querySelectorAll('.gc').forEach(el=>el.classList.remove('show'));
+  document.querySelectorAll('.gt').forEach(b=>b.classList.remove('act'));
+  document.getElementById('grp'+g).classList.add('show');btn.classList.add('act');
+}
+function groupRows(rows){
+  return rows.map(r=>`<div class="card">
+    <p style="font-style:italic;color:var(--r);margin-bottom:.55rem">${r[0]}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div><div class="lbl">Co jest nie tak?</div><textarea class="ifield" rows="2" placeholder="Wpisz analizę..."></textarea></div>
+      <div><div class="lbl">Wersja poprawiona</div><textarea class="ifield" rows="2" placeholder="Przepisz komunikat..."></textarea></div>
+    </div>
+    <button class="rbtn" onclick="revKey(this)">Pokaż odpowiedź</button>
+    <div class="kp"><strong>Problem:</strong> ${r[1]}<br><strong>Wersja poprawiona:</strong> ${r[2]}</div>
+  </div>`).join('');
+}
+
+// ── FEEDBACK ─────────────────────────────────────────────────────────────────
+// Klucz: FB[sekcja][numer_pytania] = {ok, err}
+// numer_pytania to string (np. "1", "2" ...)
+const FB = {
+roz:{
+ "1":{ok:"Język skoncentrowany na osobie zawsze stawia człowieka przed diagnozą. Mówi się osoba z otyłością, nie otyły.",err:"To jest taki zapis stawia diagnozę przed człowiekiem. Poprawna forma to: pacjent z otyłością."},
+ "2":{ok:"Internalizacja stygmy to uwewnętrznienie negatywnych ocen społecznych jako własnych przekonań.",err:"Akceptacja zaleceń to czym innym. Internalizacja stygmy to przyswojenie sobie negatywnego obrazu własnego ciała."},
+ "3":{ok:"Badania dokumentują, że stygmatyzacja medyczna zwiększa unikanie opieki zdrowotnej, a nie motywację.",err:"Stygmatyzacja działa odwrotnie. Pacjenci wycofują się z leczenia, bo boją się powtórnego bólu oceny."},
+ "4":{ok:"Stygmatyzacja strukturalna to stygmatyzacja wbudowana w przestrzeń i procedury, działa zanim padnie pierwsze słowo.",err:"Stygmatyzacja strukturalna tkwi w środowisku, nie w słowach. Fotele, waga i plakaty to jej przykłady."},
+ "5":{ok:"Stygmatyzacja związana z masą ciała wywołuje wstyd i lęk, które zmniejszają motywację i zwiększają unikanie leczenia.",err:"Stygmatyzacja nie mobilizuje. Wyniki badań pokazują odwrotną zależność: więcej wstydu to mniej działania."},
+ "6":{ok:"Poprawne. Diagnoza jest podana po słowie pacjent, czyli człowiek jest na pierwszym miejscu.",err:"To nadal takie nazewnictwo. Poprawna forma to pacjent z rozpoznaną otyłością."},
+ "7":{ok:"Poprawne. Ton nie zmienia treści. Pacjent słyszy co zostało powiedziane, niezależnie od sposobu mówienia.",err:"Ton nie neutralizuje przekazu. Badania pokazują, że treść komunikatu jest ważniejsza niż ton."},
+ "8":{ok:"Nakaz bez pytania o perspektywę pacjenta jest stygmatyzujący, nawet jeśli dane kliniczne są poprawne.",err:"Liczba przy BMI jest neutralna, ale zdanie musi Pan podjąć działania eliminuje partnerstwo. To nakaz, nie dialog."},
+ "9":{ok:"Przypisywanie dolegliwości masie ciała to przypisywanie wszystkich problemów zdrowotnych masie ciała bez uwzględnienia innych przyczyn.",err:"Uwzględnianie masy ciała jako jednego czynnika to dobre podejście. Przypisywanie dolegliwości masie ciała to przypisywanie jej wszystkiego."},
+ "10":{ok:"Dokumentowanie braku motywacji po jednej krótkiej wizycie to uprzedzenie, nie obserwacja.",err:"To nie jest rzetelna obserwacja. Brak motywacji to złożony proces, którego nie da się ocenić w 20 minutach."},
+ "11":{ok:"Pytanie o dane żywieniowe koncentruje się na zachowaniu, nie na doświadczeniu pacjentki. To nie jest skoncentrowany na pacjencie.",err:"Co je Pani dotyczy danych, nie perspektywy osoby. Skoncentrowany na pacjencie pyta o doświadczenie i wartości pacjenta."},
+ "12":{ok:"Mówię to dla Pana dobra eliminuje partnerstwo terapeutyczne, choć może brzmieć troskliwie.",err:"To jest paternalizm. Nawet przy dobrej intencji, specjalista stawia się w roli autorytetu moralnego, a nie partnera."},
+ "13":{ok:"Przymierze terapeutyczne to relacja wzajemna, wymaga współpracy i szacunku po obu stronach.",err:"Zaufanie pacjenta to jeden element. Przymierze terapeutyczne wymaga też szacunku, partnerstwa i wspólnego podejmowania decyzji."},
+ "14":{ok:"Pytanie o wagę i dietę na początku wizyty sygnalizuje, że to są główne tematy, nie pacjentka.",err:"Takie pytanie na początku wizyty od razu ustawia priorytet: waga i dieta, nie doświadczenie osoby. To nie jest skoncentrowany na pacjencie."},
+ "15":{ok:"Prognoza podana bez dialogu działa jak groźba. Wywołuje lęk, który zmniejsza gotowość do zmiany.",err:"Zawstydzanie przez odniesienie do ciała przez prognozę to alarmizm. Informacja o ryzyku powinna być podana w dialogu, nie jako ostrzeżenie."},
+ "16":{ok:"Uprzedzenie wobec masy ciała jest udokumentowany we wszystkich specjalnościach medycznych i wszystkich sektorach opieki.",err:"Uprzedzenie wobec masy ciała nie wybiera specjalizacji. Dokumentują go ortopedzi, interniści, psychiatrzy, dietetycy i inni."},
+ "17":{ok:"Słowo postarać się sugeruje brak wysiłku i redukuje złożoną chorobę do kwestii woli.",err:"To jest ocena moralna ukryta w zaleceniu. Sugeruje, że przyczyną trudności jest niewystarczające zaangażowanie pacjenta."},
+ "18":{ok:"Pacjenci z otyłością rzadziej zgłaszają inne dolegliwości, bo spodziewają się że wszystko zostanie przypisane wadze.",err:"To jest efekt przypisywanie dolegliwości masie ciała. Pacjenci uczą się, że inne problemy zostaną zignorowane lub przypisane wadze."},
+ "19":{ok:"Stygmatyzacja jest obecna również w mimice, dystansie fizycznym i kolejności pytań, nie tylko w słowach.",err:"Słowa to tylko jeden kanał komunikacji. Stygmatyzacja może być wyrażona mimiką, gestem, kolejnością pytań i tonem."},
+ "20":{ok:"To pytanie oddaje kontrolę pacjentowi i koncentruje się na tym, co dla niego ważne.",err:"Pytania o wagę, dietę i ćwiczenia koncentrują się na danych i zachowaniach, a nie na perspektywie osoby."},
+},
+b1:{
+ "1":{ok:"Otyłość jest wieloczynnikową chorobą. Genetyka, metabolizm, środowisko i leki mają udokumentowany wpływ.",err:"Otyłość nie jest wynikiem samych wyborów. Redukcja do decyzji jednostki ignoruje biologię i kontekst społeczny."},
+ "2":{ok:"Nakaz bez pytania o perspektywę pacjenta jest stygmatyzujący, nawet przy poprawnych danych klinicznych.",err:"BMI 38 to neutralna liczba. Ale zdanie musi Pan podjąć działania to nakaz bez partnerstwa, czyli komunikat stygmatyzujący."},
+ "3":{ok:"Zmaga się sugeruje brak kontroli jako cechę osoby, nie jako sytuację. To subtelna, ale realna forma stygmatyzacji.",err:"To zdanie brzmi empatycznie, ale zmaga się opisuje pacjenta jako osobę z deficytem, nie jako kogoś w trudnej sytuacji."},
+ "4":{ok:"Pytanie o priorytety pacjentki przed udzieleniem jakichkolwiek porad to fundament komunikacja skoncentrowana na pacjencie.",err:"To pytanie jest w pełni wspierające. Oddaje głos pacjentce i koncentruje się na jej perspektywie, nie na danych."},
+ "5":{ok:"Obserwacja emocji bez oceny plus otwarte pytanie to wzorzec dobrej komunikacji terapeutycznej.",err:"To zdanie jest w pełni wspierające: obserwuje bez oceny i otwiera rozmowę bez założeń o przyczynie trudności."},
+ "6":{ok:"Trzeba jeść mniej ignoruje złożoność otyłości i implikuje, że pacjent tego nie wie lub nie chce zastosować.",err:"To jest klasyczna stygmatyzacja przez uproszczenie. Redukuje chorobę wieloczynnikową do banalnego zalecenia."},
+ "7":{ok:"Normalizacja może być pomocna, ale zdanie wiele osób redukuje indywidualne doświadczenie do wspólnego wzorca.",err:"To zdanie jest neutralne w intencji, ale może bagatelizować trudności konkretnej osoby przez odniesienie do ogółu."},
+ "8":{ok:"Prognoza podana jako groźba bez zaproszenia do dialogu wywołuje lęk, a nie motywację.",err:"To jest zawstydzanie przez odniesienie do ciała przez prognozę. Nawet klinicznie trafna informacja, podana bez dialogu, działa jako groźba."},
+ "9":{ok:"Aktywne słuchanie i powrót do słów pacjentki sygnalizuje, że jest słyszana i ważna.",err:"To zdanie jest wspierające. Dietetyk wraca do tego, co powiedziała pacjentka, co buduje poczucie bycia wysłuchaną."},
+ "10":{ok:"Pytanie o doświadczenie, nie o dane, daje pacjentowi przestrzeń do samookreślenia bez oceny.",err:"To pytanie jest wspierające. Odnosi się do relacji z jedzeniem jako doświadczenia, a nie do danych ilościowych."},
+ "11":{ok:"Chociaż sugeruje obniżone oczekiwania co do możliwości pacjentki. To forma niedoceniania.",err:"Chociaż to słowo, które obniża oczekiwania. Sugeruje, że dietetyk wątpi w zdolność pacjentki do większej zmiany."},
+ "12":{ok:"Cel narzucony bez pytania pacjentki eliminuje jej sprawczość i uniemożliwia wspólne ustalenie priorytetów.",err:"Musi Pani i inaczej się nie da to podwójnie stygmatyzujące: nakaz i determinizm bez uwzględnienia perspektywy."},
+ "13":{ok:"To naprawdę nie jest takie trudne to klasyczna minimalizacja, która ocenia wysiłek i zdolności pacjentki.",err:"To zdanie zawiera dwa problemy: moralizujące postarać się i minimalizujące nie jest takie trudne."},
+ "14":{ok:"Pytanie o wizję pacjenta w przyszłości oddaje mu kontrolę i koncentruje się na jego celach, nie na celach dietetyka.",err:"To pytanie jest w pełni wspierające. Perspektywa czasowa i pytanie o cel pacjenta to elementy komunikacja skoncentrowana na pacjencie."},
+ "15":{ok:"Szukanie zasobów i wcześniejszych sukcesów zamiast deficytów to fundament podejścia skoncentrowanego na rozwiązaniach.",err:"To pytanie jest w pełni wspierające. Szanuje historię pacjentki i szuka zasobów zamiast skupiać się na brakach."},
+ "16":{ok:"Przypisywanie dolegliwości masie ciała: ból stawów może mieć wiele przyczyn, a przypisanie go wyłącznie masie ciała jest uprzedzeniem.",err:"To jest przypisywanie dolegliwości masie ciała. Wszystkie dolegliwości przypisane masie ciała bez rozważenia innych możliwych przyczyn."},
+ "17":{ok:"Martwię się o Pana brzmi troskliwie, ale stawia dietetyka w roli autorytetu moralnego, a nie partnera.",err:"To zdanie brzmi empatycznie, ale jest paternalistyczne. Martwię się o Pana to troska bez partnerstwa."},
+ "18":{ok:"Sygnalizowanie wrażliwości tematu bez oceny i pytanie o perspektywę to model dobrej komunikacji.",err:"To zdanie jest wspierające. Rozpoznaje wrażliwość tematu i pyta o perspektywę zamiast zakładać."},
+ "19":{ok:"Oparcie w dowodach plus zaproszenie do wspólnej rozmowy to dobra kombinacja. Pytanie o gotowość wzmocniłoby ten komunikat.",err:"To zdanie jest w większości wspierające. Jedynym brakującym elementem jest pytanie o gotowość pacjenta do tej rozmowy."},
+ "20":{ok:"Pytanie o pytania oddaje kontrolę pacjentce i sprawdza czy jest gotowa na dalszą rozmowę.",err:"To zdanie jest w pełni wspierające. Rzadko stosowane w praktyce, a bardzo skuteczne w budowaniu relacji."},
+},
+b2:{
+ "1":{ok:"Pytanie z gotową odpowiedzią zawiera ukryte założenie, że pacjentka czegoś nie robi poprawnie.",err:"To zdanie jest wspierające, bo zaczyna od zaproszenia do rozmowy bez oceny i bez gotowej odpowiedzi."},
+ "2":{ok:"Pytanie o priorytety pacjentki jest wzorcem komunikacja skoncentrowana na pacjencie.",err:"Masa ciała Pana jest problemem to ocena, a nie partnerstwo. Niech Pan spróbuje to nakaz. Każdy może schudnąć ignoruje biologię."},
+ "3":{ok:"Pytanie zawiera słowo zapewne, które sygnalizuje wcześniejsze założenie o zachowaniu pacjenta.",err:"To jest otwarte pytanie diagnostyczne, ale słowo zapewne wprowadza negatywne założenie zanim pacjent odpowie."},
+ "4":{ok:"Pytanie o perspektywę i priorytety pacjenta powinno poprzedzać udzielenie jakiejkolwiek porady.",err:"BMI, wyniki badań i masa ciała to dane, nie perspektywa. Skoncentrowany na pacjencie zaczyna się od pytania o to, co ważne dla pacjenta."},
+ "5":{ok:"Małe kroki mogą być patronizujące jeśli dietetyk zakłada, że to właśnie tego pacjent potrzebuje.",err:"To zdanie może być pomocne lub patronizujące w zależności od tego, czy było poprzedzone pytaniem o preferencje."},
+ "6":{ok:"Pytanie otwarte z empatią i przestrzenią dla pacjenta to wzorzec dobrej komunikacji.",err:"Nie martwić się bagatelizuje uczucia. Musisz to nakaz. Wielu pacjentów... to porównanie redukujące indywidualność."},
+ "7":{ok:"Na Pana miejscu zacząłbym to zamknięta empatia: nikt nie może stanąć na miejscu innej osoby.",err:"Na Pana miejscu zacząłbym to zamknięta empatia. Zakłada, że dietetyk rozumie sytuację pacjenta, choć tego nie wie."},
+ "8":{ok:"To pytanie pyta o wartości i cele pacjenta przed zaproponowaniem jakiegokolwiek rozwiązania.",err:"Pytania o ćwiczenia, dietę i BMI dotyczą danych. Pytanie skoncentrowane na pacjencie dotyczy jego wartości i celów."},
+ "9":{ok:"Zapisanie pacjenta na grupę wsparcia bez zapytania o zgodę pomija jego preferencje i autonomię.",err:"Proaktywna pomoc to nie to samo co pomoc bez pytania. Autonomia pacjenta wymaga wcześniejszego uzgodnienia."},
+ "10":{ok:"Pytanie co jest dla Pana najtrudniejsze to jedyne pytanie otwarte skoncentrowane na perspektywie pacjenta.",err:"Musi Pan schudnąć i Wyniki są niepokojące to oceny lub nakazy. Jedyne pytanie otwarte skoncentrowane na pacjencie to opcja trzecia."},
+ "11":{ok:"Porównywanie pacjenta z innymi pacjentami redukuje jego indywidualność i może być demotywujące.",err:"Przykład innych pacjentów może brzmieć pozytywnie, ale tworzy porównanie, które ignoruje indywidualną sytuację."},
+ "12":{ok:"Komunikacja skoncentrowana na pacjencie stawia w centrum perspektywę, wartości i autonomię pacjenta, a nie tylko diagnozę.",err:"Zalecenia i wyniki badań są ważne, ale skoncentrowany na pacjencie to coś więcej: szacunek dla wartości i autonomii pacjenta."},
+ "13":{ok:"Słowo ale neguje empatię wyrażoną tuż przed nim. Pacjent słyszy nakaz, nie empatię.",err:"Słowo ale kasuje wszystko co było przed nim. Wiem że to trudne, ale musi Pani schudnąć to w efekcie tylko nakaz."},
+ "14":{ok:"Statystyki bez dialogu mogą wywoływać lęk zamiast motywować. Informacja o ryzyku wymaga kontekstu i rozmowy.",err:"Dane kliniczne same w sobie są neutralne. Sposób ich podania bez dialogu może działać jak groźba, a nie jak informacja."},
+ "15":{ok:"Pytanie o priorytety i wartości pacjenta powinno poprzedzać ustalenie celów. Cel narzucony to nie partnerstwo.",err:"Pomiary i wyniki to dane, nie perspektywa pacjenta. Wspólne ustalanie celów zaczyna się od pytania co jest dla Pana ważne."},
+ "16":{ok:"Przypisywanie niepowodzeń zaangażowaniu pacjentów to ukryta forma obwiniania.",err:"To zdanie może brzmieć jak obserwacja kliniczna, ale sugeruje, że niepowodzenia wynikają z braku zaangażowania pacjentów."},
+ "17":{ok:"Wspólny cel z pytaniem o możliwości pacjenta to fundament partnerstwa terapeutycznego.",err:"Opcje, w których specjalista wyznacza cel bez pytania, eliminują sprawczość pacjenta, nawet jeśli brzmią profesjonalnie."},
+ "18":{ok:"Słowo zdyscyplinować się na końcu wizyty neguje wszystko co było wcześniej właściwe.",err:"Nawet jeden stygmatyzujący komunikat na końcu rozmowy może zniszczyć całe poprzednie partnerstwo."},
+ "19":{ok:"Pytanie o bariery zamiast o winę otwiera rozmowę bez oceny i szanuje złożoność sytuacji pacjenta.",err:"To pytanie koncentruje się na przeszkodach, a nie na winie. To fundament podejścia bez stygmatyzacji."},
+ "20":{ok:"Pytanie otwarte z empatią i bez założeń o przyczynie trudności to wzorzec dobrej komunikacji.",err:"To pytanie jest wzorcowe: obserwuje zmianę jako długi proces i pyta o perspektywę pacjenta bez oceny."},
+},
+b3:{
+ "1":{ok:"Pacjentka czuła się uprzedmiotowiona, bo jej realny problem został zignorowany.",err:"Pacjentka nie czuła winy ani motywacji. Czuła się uprzedmiotowiona: potraktowana jako problem do rozwiązania, nie jako człowiek."},
+ "2":{ok:"Przypisywanie dolegliwości masie ciała i utrata wiary w opiekę medyczną to udokumentowany skutek stygmatyzacji.",err:"Pacjent nie stracił wiary w leczenie jako takie. Stracił wiarę w to, że specjaliści będą go traktować jako całościowego człowieka."},
+ "3":{ok:"Nierównowaga władzy w relacji terapeutycznej blokuje pacjentów w wyrażaniu sprzeciwu.",err:"Pacjentka nie zgodziła się z dietetyczką. Zabrakło psychologicznego bezpieczeństwa, by to wyrazić głośno."},
+ "4":{ok:"Łzy wynikają z ulgi po wieloletnim doświadczeniu bycia niesłyszaną, a nie z wdzięczności.",err:"Pacjentka nie płakała z wdzięczności ani poczucia winy. Płakała z ulgi, bo po raz pierwszy ktoś zapytał o jej doświadczenie."},
+ "5":{ok:"Internalizacja stygmy może objawiać się przekonaniem, że takie traktowanie jest zasłużone.",err:"Pacjentka nie szukała innego specjalisty, bo uwewnętrzniła negatywny obraz. Wyjście bez słowa to milcząca zgoda ze wstydu."},
+ "6":{ok:"Przy takiej wadze to oczywiste to klasyczny przypisywanie dolegliwości masie ciała, nie diagnoza.",err:"To nie jest diagnoza kliniczna. To założenie: masa ciała wyjaśnia wszystko. Inne przyczyny dolegliwości zostają pominięte."},
+ "7":{ok:"Ton przyjazny nie zmienia treści. Pacjentka czuła się uprzedmiotowiona niezależnie od atmosfery rozmowy.",err:"Przyjazna atmosfera nie wyeliminowała stygmatyzującego efektu. Pacjentka czuła się uprzedmiotowiona mimo dobrego tonu."},
+ "8":{ok:"Wycofanie z opieki zdrowotnej po doświadczeniu stygmatyzacji jest powszechne i ma mierzalne konsekwencje.",err:"To nie jest rzadki przypadek wrażliwego pacjenta. Wycofanie z opieki to udokumentowany, powszechny skutek stygmatyzacja związana z masą ciała."},
+ "9":{ok:"Pytanie o doświadczenie z ciałem zamiast o dane pomiarowe zmienia całą filozofię rozmowy.",err:"Pytanie jest skuteczne nie dlatego, że omija temat wagi. Jest skuteczne, bo pyta o doświadczenie, a nie o liczby."},
+ "10":{ok:"Nierównowaga władzy blokuje wyrażanie sprzeciwu. Pacjenci milczą zamiast zaprzeczać.",err:"Nierównowaga władzy w relacji terapeutycznej nie sprzyja komunikacji. Powoduje milczenie, nie otwartość."},
+ "11":{ok:"Przymierze terapeutyczne wymaga obustronngo szacunku i współpracy, nie samej empatii specjalisty.",err:"Ciepły ton i empatia to elementy, ale nie wystarczą. Przymierze terapeutyczne to relacja wzajemna, oparta na partnerstwie."},
+ "12":{ok:"Realny problem pacjentki został zignorowany. To wystarczy, by nie chciała wracać.",err:"Pacjentka nie unikała zaleceń dietetycznych. Unikała powrotu, bo jej rzeczywisty problem był konsekwentnie ignorowany."},
+ "13":{ok:"Pytanie o doświadczenie jest subiektywne, co właśnie stanowi jego wartość terapeutyczną.",err:"Pytanie jest subiektywne celowo. To jego siła, a nie słabość. Pozwala pacjentce samodzielnie opisać swoje doświadczenie."},
+ "14":{ok:"Pacjent doświadczył systemowego wzorca stygmatyzacji, nie incydentu z jednym specjalistą.",err:"Słowa każdy widzi tylko moje kilogramy wskazują na powtarzający się wzorzec, a nie jedną złą wizytę."},
+ "15":{ok:"Jeden stygmatyzujący komunikat wystarczył, by zerwać relację terapeutyczną na trwałe.",err:"Pacjentka nie wybrała innej metody. Relacja terapeutyczna została zerwana przez stygmatyzujący komunikat."},
+ "16":{ok:"Pytanie o doświadczenie zamiast o dane kliniczne było momentem przełomowym.",err:"Ton i profesjonalizm są ważne, ale nie o to chodziło. Decydującym elementem było pytanie o doświadczenie, nie o liczby."},
+ "17":{ok:"Internalizacja stygmy to przekonanie, że pomoc jest niemożliwa lub niezasłużona.",err:"To nie jest wyłącznie frustracja. To internalizacja stygmy: pacjent uwierzył, że system opieki nie jest dla niego."},
+ "18":{ok:"Pytanie o cel wizyty zamiast o dane kliniczne natychmiast sygnalizuje, że pacjentka jest w centrum.",err:"Pytania o wagę i badania laboratoryjne koncentrują się na danych. Pytanie co Panią przyprowadziło stawia człowieka w centrum."},
+ "19":{ok:"Efekt kaskadowy oznacza, że jedno doświadczenie stygmatyzacji może zniechęcić do całego systemu opieki.",err:"Efekt kaskadowy działa na poziomie systemu, nie tylko jednej placówki. Jeden incydent może trwale zmienić zachowanie zdrowotne."},
+ "20":{ok:"Psychologiczne bezpieczeństwo to przestrzeń, w której sprzeciw jest akceptowany, a nie tylko deklarowana otwartość.",err:"Proszenie o otwartość i pytania zamknięte nie tworzą bezpieczeństwa. Bezpieczeństwo buduje się przez akceptację sprzeciwu."},
+},
+b4:{
+ "1":{ok:"Stygmatyzacja strukturalna to stygmatyzacja obecna w przestrzeni fizycznej i procedurach, nie tylko w słowach.",err:"Plakaty definiujące zdrowe ciało jako szczupłe ciało to stygmatyzacja strukturalna: zawężają definicję zdrowia i wykluczają."},
+ "2":{ok:"Pytanie z gotową odpowiedzią przypisuje nieregularność jedzenia masie ciała bez żadnego potwierdzenia.",err:"To jest przypisywanie dolegliwości masie ciała: dietetyk zakłada nieregularność zanim pacjent cokolwiek powiedział."},
+ "3":{ok:"Brak motywacji to złożony stan, którego nie można ocenić podczas jednej wizyty.",err:"To jest uprzedzenie. Motywacja jest dynamiczna i zależy od wielu czynników. Jedna wizyta to zbyt mało, by cokolwiek wnioskować."},
+ "4":{ok:"Przyjazny ton nie neutralizuje stygmatyzującego przekazu. Pacjent przetwarza treść, a nie tylko atmosferę.",err:"Ton-neutralization to błędne założenie. Badania dokumentują, że treść komunikatu jest przetwarzana niezależnie od tonu."},
+ "5":{ok:"Groźba zdrowotna bez dialogu wywołuje lęk i poczucie beznadziei, co zmniejsza gotowość do zmiany.",err:"Alarmizm bez dialogu to metoda nieskuteczna. Pacjent po usłyszeniu groźby nie czuje motywacji, lecz bezradność."},
+ "6":{ok:"Pytanie z gotową odpowiedzią zamyka dialog zanim pacjent odpowie.",err:"Zakodowane założenie w pytaniu komunikuje ocenę przed wysłuchaniem pacjenta. Dialog zostaje zamknięty zanim się zaczął."},
+ "7":{ok:"Słowo nam infantylizuje i tworzy fałszywe My, które deprecjonuje autonomię pacjenta.",err:"Nam to nie empatia. To słowo, które infantylizuje pacjenta i stawia dietetyka ponad nim, a nie obok niego."},
+ "8":{ok:"Internalizacja stygmy narasta stopniowo przez powtarzające się doświadczenia negatywnej oceny.",err:"Jedna wizyta może wywołać ból, ale internalizacja to proces długotrwały, wynikający z wielokrotnych doświadczeń."},
+ "9":{ok:"Język to za mało. Środowisko fizyczne, procedury i meble też muszą być zmienione.",err:"Niestygmatyzujący język jest konieczny, ale niewystarczający. Stygmatyzacja strukturalna wymaga zmian w środowisku i procedurach."},
+ "10":{ok:"Uprzedzenie wobec masy ciała to często nieuświadomione uprzedzenie kulturowe, dotykające specjalistów niezależnie od ich intencji.",err:"Uprzedzenie wobec masy ciała nie jest świadomym wyborem. To uprzedzenie kształtowane przez kulturę, które działa poza świadomością."},
+ "11":{ok:"Fotele bez podłokietników komunikują, że przestrzeń nie była zaprojektowana z myślą o tej osobie.",err:"To sygnał dotyczący przynależności. Nieadekwatne meble mówią: twoje ciało nie mieści się w naszej normie."},
+ "12":{ok:"Slogan zawęża pojęcie zdrowia do jednego parametru i wyklucza osoby z otyłością ze zdrowej tożsamości.",err:"Slogan łączy zdrowie ze szczupłością, co jest uproszczeniem medycznie i wyklucza wiele osób z definicji zdrowia."},
+ "13":{ok:"Zapis wpływa na wszystkich kolejnych specjalistów, tworząc efekt kaskadowy stygmatyzacji.",err:"Notatka nie znika po wizycie. Wpływa na postrzeganie pacjenta przez każdego kolejnego specjalistę, który ją odczyta."},
+ "14":{ok:"Stygmatyzacja przez prognozę jest alarmistyczna i pozbawiona dialogu, informowanie o ryzyku angażuje pacjenta.",err:"Różnica tkwi w sposobie przekazu. Prognoza podana jak wyrok to stygmatyzacja. Prognoza podana w dialogu to informacja."},
+ "15":{ok:"Przeproszenie jest gestem ważnym, ale nie zastępuje zmiany wzorców komunikacji.",err:"Przeproszenie nie naprawia relacji automatycznie. Konieczna jest zmiana zachowania, nie tylko deklaracja."},
+ "16":{ok:"Unikanie wizyt to racjonalna odpowiedź na ból doświadczenia stygmatyzacji, nie nieodpowiedzialność.",err:"Pacjent nie jest nieodpowiedzialny. Ucieka przed powtórzeniem bólu, którego doświadczył przy poprzednich kontaktach."},
+ "17":{ok:"Pytanie z gotową odpowiedzią zawiera ocenę i zamyka rozmowę zanim pacjent nic nie powiedział.",err:"Słowo pewnie nieregularnie to założenie, które komunikuje ocenę i zamienia pytanie w osąd."},
+ "18":{ok:"Nagradzanie celów niezgodnych z wartościami pacjenta narzuca hierarchię zewnętrzną bez jego zgody.",err:"Nagradzanie za spadek wagi zakłada, że to cel pacjenta. Jeśli nim nie jest, specjalista narzuca własny system wartości."},
+ "19":{ok:"Stygmatyzacja związana z masą ciała jest zjawiskiem globalnym, udokumentowanym w każdej specjalności i każdym sektorze opieki.",err:"Uprzedzenie wobec masy ciała nie dotyczy tylko określonych specjalności. Dokumentują go badania z całego świata, we wszystkich dziedzinach medycyny."},
+ "20":{ok:"Troska jest wartościowa, ale gdy nie towarzyszy jej szacunek dla autonomii, staje się paternalizmem.",err:"Nawet szczera troska może być stygmatyzująca, jeśli nie respektuje prawa pacjenta do własnych decyzji i perspektywy."},
+},
+qk:{
+ "1":{ok:"Język skoncentrowany na osobie: pacjent z otyłością, a nie otyły pacjent. Człowiek jest na pierwszym miejscu.",err:"Żadna z pozostałych opcji nie stosuje tej zasady poprawnie. Poprawna forma to pacjent z otyłością."},
+ "2":{ok:"Wycofanie z opieki zdrowotnej to najczęściej dokumentowany skutek stygmatyzacja związana z masą ciała.",err:"Stygmatyzacja nie motywuje. Wywołuje wstyd i lęk, które prowadzą do unikania kontaktu ze służbą zdrowia."},
+ "3":{ok:"Pytanie o priorytety i wartości pacjenta to fundament komunikacja skoncentrowana na pacjencie.",err:"Pytania o wagę, dietę i ćwiczenia koncentrują się na danych i zachowaniach. Pytanie skoncentrowane na pacjencie dotyczy jego perspektywy."},
+ "4":{ok:"Internalizacja stygmy to uwewnętrznienie negatywnych ocen społecznych jako własnych przekonań o sobie.",err:"Internalizacja stygmy nie jest akceptacją leczenia ani adaptacją. To uwewnętrznienie negatywnego obrazu własnego ciała."},
+ "5":{ok:"Fotele bez podłokietników i waga widoczna dla wszystkich to stygmatyzacja strukturalna: stygmatyzacja przez środowisko.",err:"Język skoncentrowany na osobie, pytania i wspólne cele to praktyki redukujące stygmatyzację. Fotele i waga to jej przykłady."},
+ "6":{ok:"Pytanie o wagę i dietę na wstępie sygnalizuje, że to są priorytety wizyty, a nie perspektywa pacjentki.",err:"Takie pytanie na początku od razu sygnalizuje pacjentce co jest głównym tematem. Nie ona, lecz jej ciało i zachowania."},
+ "7":{ok:"Ocena diety pośrednio ocenia osobę, bo dieta jest zachowaniem tego człowieka.",err:"Dieta Pana to problem pośrednio ocenia pacjenta przez jego zachowania. Przedmiot oceny jest inny, ale osoba czuje się osądzona."},
+ "8":{ok:"Ton nie zmienia treści. Pacjent przetwarza to, co zostało powiedziane, niezależnie od sposobu mówienia.",err:"Ton jest ważny, ale nie neutralizuje przekazu. Badania potwierdzają, że treść jest przetwarzana niezależnie od tonu."},
+ "9":{ok:"Proszę się nie martwić bagatelizuje uczucia pacjenta, choć intencja może być wspierająca.",err:"To zdanie wydaje się empatyczne, ale minimalizuje uczucia. Lepszą odpowiedzią jest uznanie uczuć pacjenta."},
+ "10":{ok:"Dane statystyczne podane bez dialogu mogą wywoływać lęk zamiast motywować do zmiany.",err:"Statystyki są ważne, ale podane bez kontekstu i rozmowy działają jak groźba. Informacja o ryzyku wymaga dialogu."},
+ "11":{ok:"Musimy zakłada wspólny cel bez pytania pacjenta o jego priorytety i gotowość.",err:"Liczba mnoga musimy brzmi partnersko, ale zakłada zgodę bez pytania. To subtelna forma narzucania celu."},
+ "12":{ok:"Każdy może schudnąć ignoruje genetykę, metabolizm, środowisko i inne udokumentowane czynniki otyłości.",err:"To zdanie redukuje złożoną chorobę do kwestii woli. Genetyka, metabolizm i środowisko mają udokumentowany wpływ."},
+ "13":{ok:"Zacznijmy od małych kroków bez pytania o preferencje może być patronizujące dla pacjenta.",err:"Małe kroki są czasem pomocne, ale zaproponowane bez pytania zakładają, że dietetyk wie lepiej czego pacjent potrzebuje."},
+ "14":{ok:"Informacja o konsekwencjach zdrowotnych bez empatii i dialogu działa jak alarmizm, a nie jak edukacja.",err:"Nawet klinicznie poprawna informacja, podana bez dialogu, może wywoływać lęk zamiast motywacji do zmiany."},
+ "15":{ok:"Przymierze terapeutyczne to relacja wzajemna: współpraca, szacunek i wspólne podejmowanie decyzji po obu stronach.",err:"Zaufanie pacjenta to tylko jedna strona. Przymierze terapeutyczne wymaga partnerstwa, nie zaufania w jednym kierunku."},
+ "16":{ok:"Taki zapis to stygmatyzacja strukturalna utrwalona w dokumentacji. Wpływa na każdego kolejnego specjalistę.",err:"Notatka nie jest prywatna. Wpływa na postrzeganie pacjenta przez cały zespół i każdą kolejną placówkę."},
+ "17":{ok:"Uprzedzenie wobec masy ciała jest udokumentowany w każdej specjalności medycznej i każdym systemie opieki zdrowotnej.",err:"Uprzedzenie wobec masy ciała nie dotyczy tylko dietetyków. Jest obecny w ortopedii, psychiatrii, medycynie rodzinnej i każdej innej specjalności."},
+ "18":{ok:"Stygmatyzacja strukturalna działa zanim padnie pierwsze słowo: przez meble, plakaty, formularze i procedury.",err:"Środowisko fizyczne komunikuje pacjentowi, czy jest mile widziany. Działa przed rozmową, niezależnie od języka specjalisty."},
+ "19":{ok:"Komunikacja oparta na szacunku jest konieczna niezależnie od stosowanej metody leczenia.",err:"Nowoczesne metody leczenia nie zastępują relacji. Stygmatyzacja podczas farmakoterapii czy zabiegu nadal wpływa na pacjenta."},
+ "20":{ok:"To pytanie oddaje kontrolę pacjentowi i buduje partnerstwo terapeutyczne.",err:"Pytanie o cel, wartości i priorytety pacjenta to fundament komunikacja skoncentrowana na pacjencie. To nie pomija wagi, lecz ją kontekstualizuje."},
+}
+};
+
+// ── SEKCJE ────────────────────────────────────────────────────────────────────
+const S=[
+{id:0,label:"Rozgrzewka",time:"5 min",html:()=>`
+<div class="sb"><div class="sb-nr">1</div><div class="sb-t">Rozgrzewka</div></div>
+<p style="margin-bottom:1rem">Odpowiedz na pytania. Wyniki pojawią się po zagłosowaniu.</p>
+${vblock("v1","Jakie słowo pierwsze przychodzi Ci na myśl, gdy słyszysz: osoba z nadwagą?",[
+  "Brak silnej woli lub lenistwo",
+  "Osoba wymagająca leczenia",
+  "Człowiek z trudnościami zdrowotnymi",
+  "Żadnego konkretnego skojarzenia",
+],"Wyniki zazwyczaj zaskakują. To efekt kulturowego uprzedzenie wobec masy ciała kształtowanego od dzieciństwa przez media i edukację.")}
+${vblock("v2","Czy termin otyły pacjent jest językowo neutralny?",[
+  "Tak, to termin medyczny",
+  "Nie, może być stygmatyzujący",
+  "Zależy od kontekstu",
+  "Nie wiem",
+],"Nawet terminy medyczne mogą mieć negatywny ładunek emocjonalny. Język skoncentrowany na osobie proponuje: pacjent z otyłością.")}
+${vblock("v3","Co pacjenci z otyłością najczęściej słyszą od specjalistów?",[
+  "Empatyczne pytania o styl życia",
+  "Automatyczną radę: schudnij",
+  "Kompleksowe pytania diagnostyczne",
+  "Temat jest zazwyczaj pomijany",
+],"Badania wskazują na odpowiedź drugą. Pacjenci zgłaszają, że temat zdrowia jest redukowany do masy ciała (Gudzune i in., 2013).")}
+<div class="divider"></div>
+<h2>Sprawdź co już wiesz</h2>
+<p style="margin-bottom:1rem;color:var(--mt)"></p>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_roz">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+["Które określenie jest przykładem język skoncentrowany na osobie?",["otyły pacjent","pacjent z otyłością","pacjent z nadmierną masą ciała","klient z problemem wagowym"],1],
+["Co to jest internalizacja stygmy?",["akceptacja zaleceń dietetycznych","uwewnętrznienie negatywnych społecznych ocen własnego ciała","zgoda na leczenie farmakologiczne","adaptacja do nowego stylu życia"],1],
+["Stygmatyzacja masy ciała w gabinecie najczęściej prowadzi do:",["większej motywacji pacjenta do zmiany","unikania wizyt i wycofania z opieki zdrowotnej","lepszej współpracy z dietetykiem","akceptacji zaleceń żywieniowych"],1],
+["Który z przykładów to stygmatyzacja strukturalna?",["powiedzenie pacjentowi musi Pan schudnąć","fotele bez podłokietników i waga widoczna dla wszystkich","pytanie o dietę na początku wizyty","cytowanie BMI bez komentarza"],1],
+["Stygmatyzacja związana z masą ciała w gabinecie wpływa na motywację pacjenta w ten sposób, że:",["motywacja rośnie pod wpływem konstruktywnej krytyki","motywacja maleje ze względu na wstyd i lęk","motywacja pozostaje bez zmian","motywacja rośnie, bo pacjent chce udowodnić coś specjaliście"],1],
+["Które zdanie stosuje język skoncentrowany na osobie poprawnie?",["otyły mężczyzna wymagający interwencji","pacjent z rozpoznaną otyłością III stopnia","klient z problemami wagowymi","Pan z nadwagą wymagający leczenia"],1],
+["Przyjazny ton dietetyka podczas rozmowy o wadze:",["zawsze neutralizuje stygmatyzujący przekaz","nie neutralizuje stygmatyzującego przekazu: pacjent słyszy treść","jest ważniejszy niż treść komunikatu","sprawia, że pacjent nie rejestruje negatywnych treści"],1],
+["Komunikat BMI 38, musi Pan podjąć działania jest:",["wyłącznie neutralny klinicznie, bo oparty na danych","stygmatyzujący ze względu na nakazowy ton bez partnerstwa","wspierający, bo motywuje przez konkretność","w pełni poprawny klinicznie i komunikacyjnie"],1],
+["Przypisywanie dolegliwości masie ciała oznacza:",["przypisywanie każdej dolegliwości zdrowotnej wyłącznie masie ciała","uwzględnianie masy ciała jako jednego z wielu czynników","obiektywną ocenę wpływu otyłości na zdrowie","stosowanie BMI jako głównego wskaźnika zdrowia"],0],
+["Dokumentowanie brak motywacji do zmiany po jednej wizycie jest przykładem:",["rzetelnej obserwacji klinicznej","uprzedzenie wobec masy ciała utrwalonego w dokumentacji medycznej","standardowej oceny gotowości do zmiany","profesjonalnej komunikacji z zespołem"],1],
+["Pytanie co je Pani na co dzień na początku wizyty jest:",["przykładem komunikacja skoncentrowana na pacjencie","koncentracją na danych żywieniowych zamiast na perspektywie pacjentki","dobrym pytaniem otwierającym wywiad","pytaniem otwartym w rozumieniu komunikacji terapeutycznej"],1],
+["Komunikat mówię to dla Pana dobra jest:",["empatyczny i partnerski","paternalistyczny i eliminujący partnerstwo terapeutyczne","wyłącznie stygmatyzujący","obojętny dla relacji terapeutycznej"],1],
+["Przymierze terapeutyczne to:",["zaufanie pacjenta do zaleceń dietetycznych","relacja współpracy i wzajemnego szacunku między pacjentem a specjalistą","akceptacja przez pacjenta rozpoznania lekarskiego","zgodność pacjenta na leczenie"],1],
+["Pytanie ile waży Pani i co je na początku wizyty:",["jest neutralne diagnostycznie","sugeruje, że masa ciała i dieta są centrum wizyty, nie pacjentka","jest przykładem komunikacja skoncentrowana na pacjencie","pomaga zbudować przymierze terapeutyczne"],1],
+["Informowanie pacjenta przy tej wadze to się skończy cukrzycą jest:",["motywującym komunikatem opartym na dowodach","zawstydzanie przez odniesienie do ciałaiem przez prognozę, wywołującym lęk a nie motywację","neutralną informacją zdrowotną","obowiązkiem informacyjnym dietetyka"],1],
+["Uprzedzenie wobec masy ciała jest problemem:",["wyłącznie w gabinetach dietetycznych i psychiatrycznych","we wszystkich specjalnościach medycznych niezależnie od sektora","tylko wśród specjalistów bez wykształcenia z zakresu komunikacji","który dotyczy pacjentów, a nie specjalistów"],1],
+["Komunikat proszę się postarać i ograniczyć słodycze:",["jest konkretną i pomocną poradą","moralnie ocenia pacjenta i sugeruje brak wysiłku","jest neutralnym zaleceniem dietetycznym","wspiera relację terapeutyczną"],1],
+["Pacjenci z otyłością rzadziej zgłaszają dolegliwości niezwiązane z wagą, bo:",["masa ciała nie wpływa na inne schorzenia","spodziewają się, że wszystkie problemy zostaną przypisane wadze","nie rozumieją związku między otyłością a innymi chorobami","wolą leczyć się samodzielnie"],1],
+["Brak słów stygmatyzujących w rozmowie oznacza, że komunikacja jest wolna od stygmatyzacji:",["zawsze, jeśli dietetyk pilnuje języka","nie zawsze, stygmatyzacja może być obecna w mimice, dystansie i kolejności pytań","tak, bo język jest jedynym nośnikiem stygmatyzacji","nie, ale tylko gdy pacjent jest szczególnie wrażliwy"],1],
+["Które pytanie najlepiej odzwierciedla zasady komunikacja skoncentrowana na pacjencie?",["Co Pan je na co dzień?","Ile waży Pan i ile chciałby Pan ważyć?","Co jest dla Pana najważniejsze w związku ze zdrowiem?","Kiedy ostatnio Pan ćwiczył?"],2],
+].map(([q,opts,c],i)=>qblock('roz',i+1,q,opts,c)).join('')}
+`},
+{id:1,label:"Blok 1",time:"10 min",html:()=>`
+<div class="sb"><div class="sb-nr">2</div><div class="sb-t">Blok 1: Czy to jest stygmatyzujące?</div></div>
+<p style="margin-bottom:.6rem">Praca w parach (3 min), następnie omówienie wspólne (7 min). Oceń każdy komunikat.</p>
+<div class="ci"><div class="lbl">Legenda</div>
+<span style="color:var(--r);font-weight:700">S — stygmatyzujący</span>&nbsp;&nbsp;
+<span style="color:var(--w);font-weight:700">N — neutralny</span>&nbsp;&nbsp;
+<span style="color:var(--gm);font-weight:700">W — wspierający</span></div>
+<h2>20 komunikatów do oceny</h2>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_b1">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+{t:"Otyłość to choroba związana z wyborami stylu życia.",ans:"S",ok:"Otyłość jest wieloczynnikowa: genetyka, metabolizm, leki i środowisko mają udokumentowany wpływ. Redukcja do wyborów stygmatyzuje.",err:"To zdanie stygmatyzuje przez uproszczenie. Redukuje złożoną chorobę do kwestii woli jednostki."},
+{t:"BMI 38, to jest poważna otyłość, musi Pan podjąć działania.",ans:"S",ok:"Nakaz bez pytania o perspektywę pacjenta jest stygmatyzujący, nawet jeśli liczby są klinicznie poprawne.",err:"To zdanie zawiera stygmatyzację przez nakaz. Brakuje pytania o perspektywę pacjenta przed wydaniem polecenia."},
+{t:"Widzę, że zmaga się Pani z kontrolą masy ciała.",ans:"S",ok:"Zmaga się opisuje pacjentkę jako osobę z deficytem kontroli. To subtelna, ale realna forma stygmatyzacji.",err:"To zdanie brzmi empatycznie, ale zmaga się sugeruje brak kontroli jako cechę pacjentki, nie jako trudną sytuację."},
+{t:"Co jest dla Pani najważniejsze w kwestii zdrowia dziś?",ans:"W",ok:"Pytanie o wartości i priorytety pacjentki przed udzieleniem porad. To fundament komunikacja skoncentrowana na pacjencie.",err:"To pytanie jest w pełni wspierające. Oddaje głos pacjentce i koncentruje się na jej perspektywie."},
+{t:"Mam wrażenie, że ta zmiana jest dla Pana trudna. Co Pana powstrzymuje?",ans:"W",ok:"Obserwacja bez oceny i pytanie otwarte. Zaprasza do dialogu bez zakładania przyczyny trudności.",err:"To zdanie jest wspierające: obserwuje bez oceny i otwiera rozmowę bez gotowej odpowiedzi."},
+{t:"Trzeba jeść mniej i więcej się ruszać. To podstawa.",ans:"S",ok:"Upraszcza złożoność choroby i implikuje, że pacjent tego nie wie lub nie chce zastosować. Stygmatyzacja przez uproszczenie.",err:"To jest klasyczna stygmatyzacja przez uproszczenie. Ignoruje biologię, środowisko i inne czynniki otyłości."},
+{t:"Wiele osób ma podobne trudności z regularnym jedzeniem.",ans:"N",ok:"Normalizacja może być pomocna, ale to zdanie redukuje indywidualne doświadczenie do wspólnego wzorca. Jest neutralne, nie wspierające.",err:"To zdanie jest neutralne. Normalizacja bywa pomocna, ale nie zastępuje pytania o indywidualne doświadczenie tej osoby."},
+{t:"Przy tej wadze to się skończy cukrzycą, jeśli nic Pani nie zrobi.",ans:"S",ok:"Prognoza podana bez dialogu działa jak groźba. Wywołuje lęk, który zmniejsza gotowość do zmiany.",err:"Zawstydzanie przez odniesienie do ciała przez prognozę. Nawet klinicznie trafna informacja, podana bez dialogu, działa jako groźba."},
+{t:"Zauważam, że wspominała Pani o zmęczeniu. Chciałabym to zgłębić.",ans:"W",ok:"Aktywne słuchanie i powrót do słów pacjentki. Sygnalizuje, że jest słyszana i że jej problem jest ważny.",err:"To zdanie jest wspierające. Dietetyk wraca do tego, co powiedziała pacjentka, co buduje poczucie bycia wysłuchaną."},
+{t:"Jak ocenia Pan swoje relacje z jedzeniem na co dzień?",ans:"W",ok:"Pytanie o doświadczenie, nie o dane. Daje pacjentowi przestrzeń do samookreślenia bez oceny.",err:"To pytanie jest wspierające. Odnosi się do relacji z jedzeniem jako doświadczenia, a nie do danych ilościowych."},
+{t:"Niech Pani spróbuje chociaż ograniczyć słodycze na początku.",ans:"S",ok:"Słowo chociaż sugeruje obniżone oczekiwania wobec możliwości pacjentki. To forma niedoceniania.",err:"Chociaż obniża oczekiwania. Sugeruje, że dietetyk wątpi w zdolność pacjentki do większej zmiany."},
+{t:"Musi Pani zejść o co najmniej 20 kg. Inaczej się nie da.",ans:"S",ok:"Cel narzucony bez pytania pacjentki eliminuje jej sprawczość. Musi i inaczej się nie da to podwójny nakaz bez partnerstwa.",err:"To jest nakaz i determinizm bez uwzględnienia perspektywy pacjentki. Eliminuje jej sprawczość i głos."},
+{t:"Proszę się postarać. To naprawdę nie jest takie trudne.",ans:"S",ok:"Postarać się sugeruje brak wysiłku. Nie jest takie trudne minimalizuje trudność choroby. Dwa problemy w jednym zdaniu.",err:"To zdanie zawiera podwójną stygmatyzację: moralnie ocenia wysiłek i minimalizuje trudność zmiany."},
+{t:"Jak Pan widzi tę zmianę za 3 miesiące? Co chciałby Pan osiągnąć?",ans:"W",ok:"Pytanie przyszłościowe skoncentrowane na wizji i celach pacjenta, nie na celach narzuconych przez dietetyka.",err:"To pytanie jest wspierające. Oddaje kontrolę pacjentowi i pyta o jego wizję, nie o wymagania specjalisty."},
+{t:"Co do tej pory Pani próbowała? Co działało choćby trochę?",ans:"W",ok:"Szuka zasobów i wcześniejszych sukcesów zamiast deficytów. Szanuje historię i wysiłek pacjentki.",err:"To pytanie jest wspierające. Szanuje historię pacjentki i koncentruje się na zasobach, nie na brakach."},
+{t:"Przy takiej masie ciała ból stawów to normalne.",ans:"S",ok:"Przypisywanie dolegliwości masie ciała: wszystkie dolegliwości przypisane masie ciała. Inne możliwe przyczyny zostają pominięte.",err:"To jest przypisywanie dolegliwości masie ciała. Ból stawów może mieć wiele przyczyn, a wszystkie zostają zlekceważone."},
+{t:"Powiem szczerze, martwię się o Pana zdrowie.",ans:"S",ok:"Martwię się o Pana brzmi troskliwie, ale stawia specjalistę w roli autorytetu moralnego, a nie partnera.",err:"To zdanie jest paternalistyczne. Martwię się o Pana to troska bez partnerstwa, bez pytania co Pan sądzi."},
+{t:"Widzę, że masa ciała jest dla Pana tematem wrażliwym. Czy mogę zapytać, jak Pan o tym myśli?",ans:"W",ok:"Sygnalizuje wrażliwość tematu bez oceny i pyta o perspektywę zamiast zakładać. To wzorzec dobrej komunikacji.",err:"To zdanie jest wspierające. Rozpoznaje wrażliwość tematu i pyta o perspektywę zamiast zakładać."},
+{t:"Badania potwierdzają związek masy ciała z tym schorzeniem. Chciałabym to razem omówić.",ans:"W",ok:"Oparcie w dowodach plus zaproszenie do wspólnej rozmowy. Pytanie o gotowość wzmocniłoby ten komunikat.",err:"To zdanie jest w większości wspierające. Łączy dane kliniczne z zaproszeniem do dialogu."},
+{t:"Jakie ma Pani pytania do mnie zanim przejdziemy dalej?",ans:"W",ok:"Oddaje kontrolę pacjentce, sprawdza zrozumienie i buduje dialog. Rzadko stosowane, a bardzo skuteczne.",err:"To zdanie jest w pełni wspierające. Rzadko stosowane w praktyce, a bardzo skuteczne w budowaniu relacji."},
+].map((it,i)=>snwCard(`snw${i}`,it.t,it.ans,it.ok,it.err)).join('')}
+`},
+{id:2,label:"Blok 2",time:"12 min",html:()=>`
+<div class="sb"><div class="sb-nr">3</div><div class="sb-t">Blok 2: Zamień komunikat</div></div>
+<p style="margin-bottom:.6rem">3 grupy po 4 osoby (8 min), następnie 4 min prezentacji i omówienia.</p>
+<div class="ci"><div class="lbl">Zadanie dla każdej grupy</div><ul>
+  <li>Zidentyfikuj, co konkretnie czyni komunikat stygmatyzującym.</li>
+  <li>Przepisz go jako neutralny lub aktywnie wspierający.</li>
+  <li>Przygotuj jednozdaniowe uzasadnienie zmiany.</li>
+</ul></div>
+<div class="gtw">
+  <button class="gt act" onclick="switchGrp('A',this)">Grupa A</button>
+  <button class="gt" onclick="switchGrp('B',this)">Grupa B</button>
+  <button class="gt" onclick="switchGrp('C',this)">Grupa C</button>
+</div>
+<div id="grpA" class="gc show">${groupRows([
+["Skoro Pan nie może się kontrolować w jedzeniu, trudno mi Panu pomóc.","Założenie braku wysiłku i obwinianie pacjenta. Komunikat porzucenia terapeutycznego.","Rozumiem, że zmiana nawyków jest trudna. Co sprawia Panu największy problem w tej chwili?"],
+["Przy takiej wadze to oczywiste, że ma Pani problem z kolanami.","Przypisywanie dolegliwości masie ciała: wszystkie dolegliwości przypisane masie ciała. Inne przyczyny zostają pominięte.","Masa ciała może wpływać na obciążenie stawów. Przyjrzyjmy się temu szerzej i sprawdźmy, co jeszcze może mieć znaczenie."],
+["Wie Pani, wystarczy trochę ruchu i dyscypliny. Inni dają radę.","Bagatelizowanie, implikuje prostotę zmiany i porównanie do nieokreślonych innych.","Aktywność fizyczna może być pomocna. Co do tej pory Pani próbowała i co sprawiało trudność?"],
+["Pana wyniki to efekt wieloletnich złych nawyków.","Osąd retrospektywny. Zakłada winę bez rozumienia kontekstu i historii pacjenta.","Widzę, że to długotrwały proces. Co Pana zdaniem miało na to największy wpływ?"],
+["Musi Pan w końcu wziąć się w garść.","Ocena moralna i nakaz. Implikuje brak charakteru jako przyczynę trudności.","Co byłoby dla Pana realistycznym pierwszym krokiem w tej chwili?"],
+])}</div>
+<div id="grpB" class="gc">${groupRows([
+["Pana dieta to katastrofa, rozumiem, że brakuje Panu motywacji.","Ocena i pozorna empatia w jednym zdaniu. Podwójnie stygmatyzujące.","Widzę kilka obszarów, o których warto porozmawiać. Co jest dla Pana teraz priorytetem?"],
+["Musi Pani zejść o co najmniej 20 kg, inaczej się nie da.","Cel narzucony bez pytania pacjentki. Determinizm wykluczający sprawczość.","Zastanówmy się razem, jaki cel jest dla Pani realny i ważny w tej chwili."],
+["Otyłość to choroba wynikająca z wyborów stylu życia.","Redukuje wieloczynnikową etiologię. Implikuje wyłączną winę osobistą.","Otyłość to choroba o złożonej etiologii, zależy od wielu czynników jednocześnie."],
+["Mówiłem Pani już trzy razy. Trzeba się wreszcie zmotywować.","Wytykanie braku postępu i infantylizacja pacjentki.","Rozumiem, że zmiany nie przychodzą łatwo. Co tym razem mogłoby być inne?"],
+["Jak Pani tak dalej będzie jadła, to za rok trafi Pani do szpitala.","Zawstydzanie przez odniesienie do ciała przez prognozę. Straszenie bez dialogu i bez pytania o perspektywę.","Chciałabym omówić z Panią pewne ryzyka zdrowotne. Czy to dobry moment na taką rozmowę?"],
+])}</div>
+<div id="grpC" class="gc">${groupRows([
+["Mówię to dla Pana dobra. Tak dalej być nie może.","Paternalizm eliminujący partnerstwo. Ocena bez dialogu.","Zależy mi na Pana zdrowiu. Jak mogę najlepiej Panu pomóc?"],
+["Skoro już Pani tutaj jest, to znaczy, że problem jest poważny.","Stygmatyzuje sam fakt szukania pomocy i zakłada ciężkość problemu bez rozmowy.","Cieszę się, że Pani tu jest. Opowiedz mi, co Panią przyprowadziło."],
+["Niech Pani spróbuje po prostu jeść mniej.","Upraszcza wieloczynnikową chorobę. Implikuje, że wystarczy chcieć.","Zmiana jadłospisu bywa skomplikowana. Co do tej pory Pani próbowała?"],
+["Proszę mi nie mówić, że nie znalazła Pani czasu na ćwiczenia.","Wyrzut i sarkazm. Całkowicie niszczy relację terapeutyczną.","Co sprawia, że aktywność fizyczna jest trudna do wdrożenia?"],
+["Przy tym BMI powinien Pan rozważyć operację, bo dieta Pana nie uratuje.","Alarmizm bez dialogu. Narzuca rozwiązanie bez pytania o wartości pacjenta.","Istnieje kilka możliwości leczenia. Chciałbym omówić, co jest dla Pana najważniejsze."],
+])}</div>
+<div class="divider"></div>
+<h2>Kiedy komunikat jest naprawdę dobry?</h2>
+<p style="margin-bottom:1rem;color:var(--mt)"></p>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_b2">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+["Dietetyk mówi: Widzę, że nie stosuje Pani zaleceń z poprzedniej wizyty. Dlaczego? To stwierdzenie jest:",["otwartą obserwacją kliniczną","założeniem zakładającym winę pacjentki przed wysłuchaniem jej","pytaniem otwartym w duchu skoncentrowany na pacjencie","obiektywną oceną przestrzegania zaleceń"],1],
+["Które zdanie jest przykładem dobrej komunikacji?",["Masa ciała Pana jest problemem, który musimy rozwiązać.","Widzę, że pracuje Pan nad wieloma zmianami naraz. Co jest dla Pana teraz najważniejsze?","Przy odpowiedniej dyscyplinie każdy może schudnąć.","Niech Pan spróbuje chociaż ograniczyć cukier."],1],
+["Dietetyk pyta: Co jadł Pan wcześniej? Zapewne nieregularnie? To pytanie jest:",["otwarte i diagnostyczne","zawiera ukryte założenie dotyczące zachowania pacjenta","wyłącznie neutralne klinicznie","przykładem komunikacja skoncentrowana na pacjencie"],1],
+["Które działanie powinno poprzedzać udzielenie porady żywieniowej?",["ocena BMI i odsetka tkanki tłuszczowej","pytanie o perspektywę pacjenta i jego priorytety","przedstawienie wyników badań laboratoryjnych","ustalenie docelowej masy ciała"],1],
+["Komunikat zacznijmy od małych kroków, każdy może tyle zrobić jest:",["zawsze wspierający i realistyczny","potencjalnie patronizujący jeśli nie poprzedzony pytaniem o preferencje pacjenta","neutralnym zaleceniem terapeutycznym","przykładem komunikacja skoncentrowana na pacjencie"],1],
+["Który komunikat jest najlepszy?",["Rozumiem, że zmiany są trudne. Co Pan sądzi, co mogłoby pomóc?","Proszę się nie martwić, da się to naprawić.","Musi Pan podjąć działania, bo wyniki są niepokojące.","Wielu pacjentów ma podobne problemy i sobie radzi."],0],
+["Dietetyk mówi: Na Pana miejscu zacząłbym od zmniejszenia porcji. To jest:",["empatycznym przyjęciem perspektywy pacjenta","zamkniętą empatią, nikt nie może stanąć na miejscu innego","przykładem komunikacja skoncentrowana na pacjencie","dobrą poradą poprzedzoną empatią"],1],
+["Które pytanie jest najbardziej skoncentrowane na pacjencie?",["Ile razy w tygodniu Pan ćwiczy?","Co je Pan na co dzień?","Co chciałby Pan zmienić w swoim zdrowiu i dlaczego to dla Pana ważne?","Jaki ma Pan aktualnie BMI?"],2],
+["Dietetyk zapisuje pacjenta na grupę wsparcia bez pytania go o zdanie. To działanie:",["jest przykładem proaktywnej pomocy","pomija pytanie o preferencje i autonomię pacjenta","stanowi dobry przykład przymierze terapeutyczne","wynika z dobrej praktyki klinicznej"],1],
+["Które z poniższych zdań jako jedyne jest pytaniem otwartym skoncentrowanym na pacjencie?",["Musi Pan schudnąć.","Nie jada Pan śniadań.","Co jest dla Pana najtrudniejsze w zmianie nawyków?","Wyniki badań są niepokojące."],2],
+["Dietetyk mówi: Mam kilku pacjentów z podobnym problemem i wszyscy schudli. To zdanie:",["motywuje przez pozytywny przykład","tworzy porównanie i ignoruje indywidualną sytuację pacjenta","jest wyłącznie empatyczne","buduje przymierze terapeutyczne"],1],
+["Co jest fundamentem komunikacja skoncentrowana na pacjencie?",["precyzyjne zalecenia dietetyczne oparte na badaniach","szanowanie perspektywy, wartości i autonomii pacjenta","stałe monitorowanie masy ciała","transparentna komunikacja wyników badań"],1],
+["Dietetyk dodaje: Wiem, że to trudne, ale musi Pani schudnąć. Słowo ale:",["neutralizuje stygmatyzujący przekaz","neguje empatię wyrażoną przed nim","wzmacnia empatię wyrażoną przed nim","jest neutralne językowo"],1],
+["Cytowanie statystyk zdrowotnych bez dialogu może:",["wyłącznie motywować pacjenta, bo oparte jest na dowodach","wywoływać lęk i poczucie beznadziei, działając jak groźba","być wyłącznie neutralnym przekazem informacyjnym","budować przymierze terapeutyczne"],1],
+["Który element rozmowy należy przeprowadzić przed postawieniem celów dietetycznych?",["pomiar masy ciała i BMI","omówienie wyników badań laboratoryjnych","zapytanie pacjenta o jego priorytety i wartości","ustalenie kaloryczności jadłospisu"],2],
+["Dietetyk mówi: Sukces moich pacjentów zależy od ich zaangażowania. To zdanie:",["motywuje i buduje odpowiedzialność","pośrednio obwinia pacjentów za niepowodzenia","jest neutralną obserwacją kliniczną","buduje partnerstwo terapeutyczne"],1],
+["Ustalenie realnego, etapowego celu powinno być:",["zaproponowane przez dietetyka na podstawie BMI","wspólne, z uwzględnieniem perspektywy i możliwości pacjenta","określone przez lekarza prowadzącego","oparte na standardowych tabelach wagowych"],1],
+["Dietetyk kończy wizytę słowem: Proszę się zdyscyplinować. To słowo:",["jest neutralne i profesjonalne","moralnie ocenia pacjenta i sugeruje brak dyscypliny jako przyczynę trudności","motywuje i wzmacnia pacjenta","wyraża troskę dietetyka"],1],
+["Pytanie co przeszkadza Pani w utrzymaniu regularnych posiłków jest przykładem:",["przypisywanie dolegliwości masie ciała","pytania skoncentrowanego na barierach, a nie na winie","oceny nawyków żywieniowych","sondowania przestrzegania zaleceń"],1],
+["Komunikat rozumiem, że to długi proces. Co zdaniem Pana ma na to największy wpływ to:",["pytanie zamknięte z ukrytą oceną","przykład pytania otwartego z empatią i bez założeń","stwierdzenie stygmatyzujące przeformułowane na otwarte","pytanie diagnostyczne z elementem wsparcia"],1],
+].map(([q,opts,c],i)=>qblock('b2',i+1,q,opts,c)).join('')}
+`},
+{id:3,label:"Blok 3",time:"11 min",html:()=>`
+<div class="sb"><div class="sb-nr">4</div><div class="sb-t">Blok 3: Co może czuć pacjent?</div></div>
+<p style="margin-bottom:.6rem">Praca indywidualna (4 min), następnie grupy 4-osobowe (4 min), omówienie plenarne (3 min).</p>
+<div class="ci"><div class="lbl">Zadanie</div><p>Dla każdego cytatu zidentyfikuj emocje pacjenta, wskaż element komunikacji, który mógł wywołać tę reakcję, i zastanów się nad wpływem na motywację do dalszego leczenia.</p></div>
+${[
+{nr:1,cytat:"Poszłam do dietetyka z problemem z energią i całą wizytę rozmawiałyśmy tylko o tym, żebym schudła. Wróciłam do domu z poczuciem, że jestem problemem, a nie człowiekiem.",pyt:["Jakie emocje słyszysz w tym cytacie?","Co zostało powiedziane lub czego zabrakło?","Jak to wpłynęło na chęć powrotu pacjentki?"],kl:"Zignorowanie zgłoszonego problemu i zawężenie rozmowy do masy ciała wywołuje uprzedmiotowienie. Pacjentka traci poczucie sprawczości. To przypisywanie dolegliwości masie ciała w praktyce."},
+{nr:2,cytat:"Lekarz powiedział mi: No cóż, przy takiej wadze to oczywiste. Przestałem chodzić do jakichkolwiek specjalistów. Po co, skoro każdy widzi tylko moje kilogramy?",pyt:["Jakie słowa konkretnie zraniły tę osobę?","Jakie zachowania unikania wywołuje taka stygmatyzacja?","Jak wpływa to na ciągłość opieki zdrowotnej?"],kl:"Jeden komunikat z przypisywanie dolegliwości masie ciała wystarczył, by pacjent wycofał się z całej opieki medycznej. To mierzalny, dokumentowany koszt stygmatyzacji dla zdrowia publicznego."},
+{nr:3,cytat:"Dietetyczka powiedziała mi: Musisz się postarać, to nie jest takie trudne. Wiedziałam, że się myli, ale nie umiałam tego powiedzieć. Wyszłam i już nie wróciłam.",pyt:["Co czuła ta pacjentka podczas rozmowy?","Co oznacza: wiedziałam że się myli, ale nie umiałam powiedzieć?","Jak budować przestrzeń, w której pacjent może wyrazić sprzeciw?"],kl:"Stygmatyzacja tworzy nierównowagę władzy. Pacjentka milczy zamiast zaprzeczać. Brak psychologicznego bezpieczeństwa niszczy relację zanim się rozwinęła."},
+{nr:4,cytat:"Wreszcie trafiłam na dietetyczkę, która zapytała mnie: Jak się czujesz ze swoim ciałem? Nie ile ważysz, nie co jesz. Płakałam przez dziesięć minut. Nikt mi nigdy tego nie pytał.",pyt:["Dlaczego to pytanie wywołało taką reakcję?","Czego ta pacjentka szukała przez cały czas?","Jakie jedno pytanie zmieniło całą relację?"],kl:"Pytanie o doświadczenie zamiast o dane przywraca człowieczeństwo. Łzy to ulga po wieloletnim byciu niesłyszaną, nie wdzięczność. To dowód, że jedna zmiana w komunikacji zmienia całą relację."},
+].map(c=>`<div class="cc"><div class="cnr">Cytat ${c.nr}</div><div class="cq">${c.cytat}</div>${c.pyt.map(p=>`<div class="cpyt">${p}</div>`).join('')}<button class="rbtn" onclick="revKey(this)">Pokaż odpowiedź</button><div class="kp">${c.kl}</div></div>`).join('')}
+<div class="cw"><div class="lbl">Pytania do dyskusji</div><ul>
+  <li>Który cytat był najtrudniejszy do przeczytania i dlaczego?</li>
+  <li>Co wspólnego mają sytuacje 1, 2 i 3?</li>
+  <li>Jak stygmatyzacja wpływa na decyzję o szukaniu pomocy w przyszłości?</li>
+</ul></div>
+<div class="divider"></div>
+<h2>Analiza przypadków</h2>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_b3">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+["Pacjentka z cytatu 1 poczuła się przede wszystkim:",["winna, że przytyła","uprzedmiotowiona, jakby była problemem, a nie człowiekiem","wdzięczna za szczerość dietetyka","zmotywowana do zmiany"],1],
+["Pacjent z cytatu 2 zaprzestał wizyt, ponieważ:",["stwierdził, że leczenie nie przynosi efektów","doświadczył przypisywanie dolegliwości masie ciała i stracił wiarę w opiekę medyczną","nie rozumiał zaleceń lekarskich","zdecydował się na samoleczenie"],1],
+["Milczenie pacjentki z cytatu 3 wynika przede wszystkim z:",["akceptacji zdania dietetyczki","braku psychologicznego bezpieczeństwa do wyrażenia sprzeciwu","braku wiedzy na temat żywienia","strachu przed ocenianiem diety"],1],
+["Łzy pacjentki z cytatu 4 wynikają przede wszystkim z:",["wdzięczności wobec dietetyczki","ulgi po tym, jak po raz pierwszy ktoś zapytał o jej doświadczenie","radości z podjęcia leczenia","poczucia winy za wieloletnie zaniedbania"],1],
+["Internalizacja stygmy u pacjentki z cytatu 3 mogła przejawiać się w tym, że:",["szukała aktywnie innego specjalisty","uwierzyła, że takie traktowanie jest zasłużone i że dietetyczka ma rację","odmawiała leczenia farmakologicznego","twierdziła głośno, że jest otyła"],1],
+["Komunikat z cytatu 2: przy takiej wadze to oczywiste, jest przykładem:",["prawidłowej diagnozy klinicznej","przypisywanie dolegliwości masie ciała przypisującego dolegliwość wyłącznie masie ciała","empatycznego wyjaśnienia zdrowotnego","neutralnej komunikacji klinicznej"],1],
+["Przyjazny ton w cytacie 1 w stosunku do stygmatyzującego przekazu:",["neutralizuje negatywny efekt komunikacji","nie neutralizuje, pacjentka mimo to czuła się uprzedmiotowiona","pogłębia poczucie winy pacjentki","nie ma znaczenia dla odczuć pacjentki"],1],
+["Wycofanie z opieki zdrowotnej jak w cytacie 2 jest skutkiem stygmatyzacja związana z masą ciała, który:",["jest rzadki i dotyczy pacjentów szczególnie wrażliwych","jest powszechny i ma mierzalne konsekwencje zdrowotne","dotyczy wyłącznie relacji lekarz-pacjent","jest nieunikniony niezależnie od komunikacji"],1],
+["Pytanie jak się czujesz ze swoim ciałem z cytatu 4 jest skuteczne, ponieważ:",["pozwala szybko ocenić stan psychiczny pacjentki","koncentruje się na doświadczeniu, a nie na danych pomiarowych","jest standardowym pytaniem diagnostycznym","pozwala pominąć temat masy ciała"],1],
+["Nierównowaga władzy w relacji dietetyk-pacjent:",["sprzyja efektywnej komunikacji terapeutycznej","może blokować pacjenta w wyrażaniu sprzeciwu i autentycznych odczuć","jest zjawiskiem pozytywnym w kontekście leczenia","nie ma wpływu na jakość relacji"],1],
+["Przymierze terapeutyczne zostaje zbudowane, gdy:",["pacjent stosuje się do wszystkich zaleceń","oboje czują się bezpieczni, szanowani i są partnerami w decyzjach","dietetyk jest empatyczny i ciepły w tonie","wyniki leczenia są zadowalające dla specjalisty"],1],
+["Pacjentka z cytatu 1 prawdopodobnie nie wróci na kolejną wizytę, ponieważ:",["nie widzi sensu w dalszym leczeniu żywieniowym","jej realny problem został zignorowany i nie czuje się widziana","nie potrafi stosować zaleceń dietetycznych","nie ufa metodom dietetycznym jako takim"],1],
+["Co w pytaniu jak się czujesz ze swoim ciałem odróżnia je od standardowych pytań diagnostycznych?",["jest sformułowane w drugiej osobie","pyta o subiektywne doświadczenie, a nie o dane","jest pytaniem zamkniętym","odnosi się do BMI"],1],
+["Gdy pacjent z cytatu 2 mówi: każdy widzi tylko moje kilogramy, komunikuje:",["że nie chce rozmawiać o swojej wadze","że doświadcza systemowego wzorca stygmatyzacji, nie incydentu z jednym specjalistą","że jest niezadowolony z jakości służby zdrowia","że woli leczenie farmakologiczne"],1],
+["Brak powrotu pacjentki z cytatu 3 na kolejną wizytę oznacza:",["że pacjentka nie była gotowa na leczenie","że relacja terapeutyczna została zerwana przez stygmatyzujący komunikat","że dietetyczka miała rację w swojej ocenie","że pacjentka wybrała inną metodę"],1],
+["Który element z cytatu 4 był przełomowy dla zbudowania relacji terapeutycznej?",["ton ciepły i przyjazny dietetyczki","pytanie o doświadczenie zamiast o wagę i dietę","profesjonalizm dietetyczki","pytanie o historię dotychczasowego leczenia"],1],
+["Pacjent z cytatu 2 mówi: po co, skoro każdy widzi tylko moje kilogramy. To zdanie wskazuje na:",["przypisywanie dolegliwości masie ciała ze strony pacjenta","internalizację stygmy i przekonanie, że pomoc jest niemożliwa","brak motywacji do zmiany stylu życia","frustrację związaną z brakiem efektów leczenia"],1],
+["Gdybyś był lub była dietetykiem pacjentki z cytatu 1, które pytanie byłoby najważniejsze na początku wizyty?",["Ile waży Pani i jaki ma Pani BMI?","Co Pani je na co dzień?","Co przyprowadziło Panią do mnie dzisiaj?","Jaki był wynik ostatnich badań laboratoryjnych?"],2],
+["Efekt kaskadowy stygmatyzacji oznacza, że:",["stygmatyzacja narasta z każdą kolejną wizytą u tego samego specjalisty","jedno stygmatyzujące doświadczenie może zniechęcić do całego systemu opieki zdrowotnej","stygmatyzacja dotyka kolejnych pacjentów tego samego specjalisty","stygmatyzacja jest odczuwana silniej przy kolejnych wizytach"],1],
+["Które działanie najskuteczniej zapobiega milczeniu pacjenta podczas wizyty?",["proszenie pacjenta o otwartość i szczerość","tworzenie psychologicznie bezpiecznej przestrzeni, w której sprzeciw jest akceptowany","zadawanie pytań zamkniętych w celu precyzji","omawianie wyników badań bez komentarza emocjonalnego"],1],
+].map(([q,opts,c],i)=>qblock('b3',i+1,q,opts,c)).join('')}
+`},
+{id:4,label:"Blok 4",time:"10 min",html:()=>`
+<div class="sb"><div class="sb-nr">5</div><div class="sb-t">Blok 4: Ukryta stygmatyzacja</div></div>
+<p style="margin-bottom:.6rem">Identyfikacja stygmatyzacji ukrytej w strukturze pytań, tonie, dokumentacji i środowisku.</p>
+<div class="ci"><div class="lbl">Zadanie</div><p>W każdym scenariuszu ukryta jest forma stygmatyzacji. Znajdź co jest nie tak i wyjaśnij mechanizm.</p></div>
+${[
+{lit:"A",syt:"Dietetyk pyta pacjenta: Ile razy dziennie Pan jada? No, bo przy takiej masie ciała pewnie nieregularnie. I przechodzi do następnego pytania.",pyt:"Co jest ukrytym założeniem? Jak mogło ono wpłynąć na pacjenta?",kl:"Pytanie zawiera gotową odpowiedź i negatywne założenie. To stygmatyzowanie przez hipotezę: dialog zostaje zamknięty zanim się zaczął."},
+{lit:"B",syt:"W dokumentacji klinicznej dietetyk zapisuje: Pacjentka otyła, brak motywacji do zmiany, po jednej dwudziestominutowej wizycie.",pyt:"Co jest problematycznego w tym zapisie?",kl:"Przypisywanie braku motywacji po jednej wizycie to uprzedzenie wobec masy ciała utrwalony w dokumentacji. Wpływa na wszystkich kolejnych specjalistów: to efekt kaskadowy stygmatyzacji."},
+{lit:"C",syt:"Dietetyk zaczyna wizytę od słów: No to ile nam ważymy? z uśmiechem i w przyjaznym tonie.",pyt:"Czy przyjazny ton neutralizuje stygmatyzację? Co kryje się za słowem nam?",kl:"Ton nie neutralizuje treści. Słowo nam infantylizuje pacjenta i stawia wagę w centrum wizyty zanim padło powitanie."},
+{lit:"D",syt:"Po omówieniu wyników dietetyk mówi: Wszystko pięknie, ale do czasu. Przy tej wadze to się skończy cukrzycą. Bez dalszej rozmowy.",pyt:"Czym jest stygmatyzacja przez prognozę?",kl:"Alarmizm bez dialogu wywołuje lęk i poczucie beznadziei, co zmniejsza gotowość do zmiany. Informacja o ryzyku powinna być podana w rozmowie, nie jako wyrok."},
+{lit:"E",syt:"Poradnia ma fotele bez podłokietników, wagę widoczną dla wszystkich i plakaty z hasłem: Zdrowe ciało to szczupłe ciało.",pyt:"Jak przestrzeń fizyczna może stygmatyzować zanim padnie pierwsze słowo?",kl:"To stygmatyzacja strukturalna. Środowisko fizyczne komunikuje: nie jesteś tu oczekiwany tak, jak jesteś. Podważa relację terapeutyczną zanim się zaczęła."},
+].map(s=>`<div class="card">
+  <div style="display:flex;gap:9px;align-items:flex-start;margin-bottom:.55rem">
+    <span style="background:var(--r);color:#fff;border-radius:5px;padding:3px 9px;font-size:13px;font-weight:700;flex-shrink:0">${s.lit}</span>
+    <p style="margin:0;font-style:italic">${s.syt}</p>
+  </div>
+  <p style="color:var(--b);font-size:15px;font-weight:600;margin-bottom:.35rem">${s.pyt}</p>
+  <textarea class="ifield" placeholder="Wpisz analizę..." rows="2"></textarea>
+  <button class="rbtn" onclick="revKey(this)">Pokaż odpowiedź</button>
+  <div class="kp">${s.kl}</div>
+</div>`).join('')}
+<div class="cw"><div class="lbl">Pojęcia do omówienia</div><ul>
+  <li><strong>Przypisywanie dolegliwości masie ciała:</strong> przypisywanie wszystkich problemów zdrowotnych masie ciała</li>
+  <li><strong>Stygmatyzacja strukturalna:</strong> stygmatyzacja wbudowana w środowisko i procedury</li>
+  <li><strong>Internalizacja stygmy:</strong> uwewnętrznienie negatywnych ocen społecznych przez pacjenta</li>
+  <li><strong>Przymierze terapeutyczne:</strong> przymierze terapeutyczne niszczone przez stygmatyzację</li>
+</ul></div>
+<div class="divider"></div>
+<h2>Mechanizmy ukrytej stygmatyzacji</h2>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_b4">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+["Plakaty z hasłem zdrowe ciało to szczupłe ciało w poradni są przykładem:",["motywacji wizualnej dla pacjentów","stygmatyzacja strukturalna zawężającej definicję zdrowia i wykluczającej różnorodność ciał","standardowej komunikacji zdrowotnej","neutralnej informacji prozdrowotnej"],1],
+["Przypisywanie dolegliwości masie ciała w scenariuszu A polega na:",["przypisaniu nieregularności jedzenia masie ciała bez żadnego potwierdzenia","zadaniu pytania diagnostycznego bez oceny","stosowaniu język skoncentrowany na osobie","zbieraniu wywiadu żywieniowego"],0],
+["Dokumentowanie braku motywacji po jednej wizycie jest problematyczne, ponieważ:",["jest subiektywnym wnioskiem na podstawie niewystarczających danych","jest standardową oceną gotowości do zmiany","narusza przepisy o ochronie danych osobowych","jest wyłącznie nieprofesjonalne językowo"],0],
+["Przyjazny ton nie neutralizuje stygmatyzującego przekazu, ponieważ:",["pacjent ocenia komunikat wyłącznie przez pryzmat tonu","pacjent przetwarza treść komunikatu niezależnie od sposobu mówienia","ton jest zawsze ważniejszy od treści","pacjent nie jest w stanie skupić się na treści gdy ton jest przyjazny"],1],
+["Prognoza zdrowotna podana bez dialogu, jak w scenariuszu D, najczęściej:",["motywuje pacjenta do natychmiastowej zmiany","wywołuje lęk i poczucie beznadziei, zmniejszając gotowość do zmiany","jest obowiązkiem informacyjnym dietetyka","stanowi neutralną informację o ryzykach zdrowotnych"],1],
+["Pytanie z ukrytym założeniem, jak w scenariuszu A, jest problematyczne, bo:",["jest niezgodne z protokołem wywiadu żywieniowego","zamyka dialog zanim pacjent odpowie i komunikuje ocenę przed wysłuchaniem","jest zbyt bezpośrednie dla pacjenta","narusza zasady dokumentacji medycznej"],1],
+["Słowo nam w pytaniu ile nam ważymy stosowane przez dietetyka:",["wyraża empatię i wspólnotę celów","infantylizuje pacjenta i tworzy fałszywe my","jest przykładem person-centred communication","neutralizuje stygmatyzujący charakter pytania o wagę"],1],
+["Internalizacja stygmy jest najczęściej skutkiem:",["jednej wizyty ze stygmatyzującym specjalistą","wieloletnich, powtarzających się doświadczeń stygmatyzacji","wyłącznie komunikacji medialnej","kontaktu z jedną placówką medyczną"],1],
+["Czy niestygmatyzujący język wystarczy, aby wyeliminować stygmatyzacja strukturalna?",["tak, jeśli wszyscy specjaliści stosują się do zasad","nie, środowisko fizyczne i procedury też muszą ulec zmianie","tak, bo struktury zmieniają się automatycznie wraz z językiem","nie, ale wyłącznie z przyczyn finansowych"],1],
+["Uprzedzenie wobec masy ciała jest:",["zawsze świadomą postawą dyskryminującą","często nieświadomym uprzedzeniem uwarunkowanym kulturowo","problemem dotyczącym wyłącznie pacjentów","zjawiskiem wyłącznie historycznym"],1],
+["Fotele bez podłokietników w poradni wysyłają pacjentowi sygnał:",["że gabinet jest nowoczesny i ergonomiczny","że przestrzeń nie była zaprojektowana z myślą o jego ciele","że meble są standardowe i neutralne","że placówka oszczędza na wyposażeniu"],1],
+["Slogan zdrowe ciało to szczupłe ciało:",["motywuje do zdrowych nawyków","zawęża pojęcie zdrowia i wyklucza osoby z otyłością ze zdrowej tożsamości","jest naukowo uzasadniony","wyraża standardową wiedzę żywieniową"],1],
+["Efekt kaskadowy stygmatyzacji w dokumentacji oznacza:",["że notatka wpływa wyłącznie na leczenie u danego dietetyka","że stygmatyzujący zapis wpływa na postrzeganie pacjenta przez wszystkich kolejnych specjalistów","że dokumentacja traci wartość kliniczną","że pacjent ma wgląd do własnej dokumentacji"],1],
+["Stygmatyzacja przez prognozę różni się od informowania o ryzyku tym, że:",["prognozy zdrowotne zawsze są stygmatyzujące","stygmatyzacja przez prognozę jest alarmistyczna i pozbawiona dialogu, informowanie o ryzyku angażuje pacjenta","informowanie o ryzyku jest niezgodne z zasadami etyki","nie ma różnicy między tymi pojęciami"],1],
+["Przeproszenie pacjenta po stygmatyzującym komunikacie:",["całkowicie naprawia relację terapeutyczną","jest ważnym gestem, lecz nie zastępuje zmiany wzorców komunikacji","nie jest konieczne w kontekście medycznym","jest niewystarczające, więc należy zakończyć wizytę"],1],
+["Pacjent unikający wizyt po doświadczeniu stygmatyzacji:",["jest nieodpowiedzialny wobec własnego zdrowia","racjonalnie chroni się przed powtórzeniem bólu związanego z wcześniejszym doświadczeniem","jest pacjentem pozbawionym motywacji","wyłącznie odczuwa lęk związany z kontaktem medycznym"],1],
+["Pytanie z scenariusza A zawierające słowo pewnie nieregularnie jest problematyczne, ponieważ:",["jest zbyt bezpośrednie dla pacjenta","zawiera gotową odpowiedź i zamienia pytanie w osąd przed wysłuchaniem","pyta o zbyt szczegółowe dane żywieniowe","jest pytaniem zamkniętym"],1],
+["Nagradzanie spadku masy ciała bez pytania, czy to jest celem pacjenta:",["jest motywujące i buduje zaangażowanie","narzuca hierarchię wartości bez uwzględnienia perspektywy i celów pacjenta","jest standardową praktyką kliniczną","buduje przymierze terapeutyczne"],1],
+["Stygmatyzacja związana z masą ciała jest udokumentowana:",["wyłącznie w psychiatrii i dietetyce","we wszystkich specjalnościach medycznych niezależnie od kraju i sektora","wyłącznie w prywatnej opiece zdrowotnej","przede wszystkim w krajach anglojęzycznych"],1],
+["Szczera troska specjalisty może zawierać stygmatyzację, jeśli:",["specjalista nie ukończył szkolenia z komunikacji","trosce nie towarzyszy szacunek dla autonomii i perspektywy pacjenta","pacjent jest szczególnie wrażliwy","troska jest wyrażona zbyt bezpośrednio"],1],
+].map(([q,opts,c],i)=>qblock('b4',i+1,q,opts,c)).join('')}
+`},
+{id:5,label:"Blok 5",time:"8 min",html:()=>`
+<div class="sb"><div class="sb-nr">6</div><div class="sb-t">Blok 5: Bank komunikatów i checklista</div></div>
+<h2>Bank komunikatów</h2>
+${[
+["Musi Pan schudnąć, inaczej się nie da.","Redukcja masy ciała może wspierać Pana zdrowie.","Co jest dla Pana najważniejsze w kwestii zdrowia? Możemy nad tym pracować razem."],
+["Przy takiej wadze brak energii to norma.","Masa ciała może wpływać na poziom energii.","Wiele osób opisuje podobne zmęczenie. Przyjrzyjmy się różnym możliwym przyczynom."],
+["Pana dieta to katastrofa.","Widzę kilka obszarów, które warto omówić.","Opowiedz mi o swoim typowym dniu. Chcę zrozumieć Pana perspektywę."],
+["Nie stara się Pani wystarczająco.","Zmiana nawyków jest procesem wymagającym czasu.","Co do tej pory działało dla Pani, choćby trochę? Zacznijmy od tego."],
+["Cóż, jest Pan otyły, co Pan chce?","Masa ciała jest jednym z omawianych czynników ryzyka.","Jestem tu po to, żeby Panu pomóc. Co jest dla Pana najważniejsze?"],
+].map(([s,n,w])=>`<div class="tc"><div class="cs2"><div class="ch">Stygmatyzujący</div><div class="cb">${s}</div></div><div class="cn2"><div class="ch">Neutralny</div><div class="cb">${n}</div></div><div class="cw2"><div class="ch">Wspierający</div><div class="cb">${w}</div></div></div>`).join('')}
+<div class="divider"></div>
+<h2>Checklista dobrej komunikacji</h2>
+<p style="margin-bottom:.75rem;color:var(--mt)">Każda z grup uzupełnia listę o własne zasady (3 min), następnie synteza na forum (5 min).</p>
+<div class="card">
+${["Używam języka skoncentrowanego na osobie: osoba z otyłością, nie otyły ani otyła.",
+"Nie zakładam przyczyn stanu zdrowia na podstawie wyglądu ciała.",
+"Zaczynam od otwartych pytań, a nie od oceny wyników pomiarów.",
+"Słucham aktywnie: nie przerywam, nie podpowiadam odpowiedzi.",
+"Nie stosuję języka winy ani wstydu: unikam słów musisz i powinieneś lub powinnaś.",
+"Ustalamy cele wspólnie: pacjent ma głos w wyborze priorytetów.",
+"Unikam stwierdzeń, które mogą brzmieć jak groźba.",
+"Pytam o perspektywę pacjenta przed udzieleniem rady.",
+"Nie redukuję problemu zdrowotnego wyłącznie do masy ciała.",
+"Dbam o środowisko gabinetu: meble, materiały i język formularzy.",
+].map((z,i)=>`<div class="cr"><div class="cbox" id="chk${i}" onclick="togChk(${i})"></div><div class="cnrx">${i+1}.</div><div class="ctx">${z}</div></div>`).join('')}
+<div class="cr" style="border-top:1px dashed var(--bd);margin-top:.35rem">
+  <div class="cbox" style="opacity:.3"></div><div class="cnrx" style="color:var(--mt)">11.</div>
+  <input type="text" placeholder="Twoja zasada..." style="flex:1;border:none;background:transparent;font-size:16px;color:var(--tx);outline:none">
+</div></div>
+`},
+{id:6,label:"Quiz końcowy",time:"4 min",html:()=>`
+<div class="sb"><div class="sb-nr">7</div><div class="sb-t">Quiz końcowy</div></div>
+<p style="margin-bottom:1rem;color:var(--mt)"></p>
+<div class="score-row"><div class="score-card"><div class="score-n" id="score_qk">0/20</div><div class="score-l">wynik bieżący</div></div></div>
+${[
+["Które określenie jest przykładem język skoncentrowany na osobie?",["otyły pacjent","pacjent z otyłością","pacjent z nadmierną masą ciała","klient z problemem wagowym"],1],
+["Stygmatyzacja masy ciała najczęściej powoduje u pacjentów:",["większą motywację do zmiany stylu życia","unikanie wizyt i wycofanie z opieki zdrowotnej","akceptację zaleceń dietetycznych","poprawę wyników leczenia"],1],
+["Które pytanie jest przykładem komunikacja skoncentrowana na pacjencie?",["Ile waży Pani i co je na co dzień?","Co jest dla Pani najważniejsze w kwestii zdrowia dziś?","Kiedy ostatnio Pani ćwiczyła?","Jaki ma Pani aktualny wynik BMI?"],1],
+["Internalizacja stygmy oznacza:",["akceptację zaleceń dietetycznych i gotowość do leczenia","uwewnętrznienie negatywnych społecznych ocen własnego ciała","adaptację do nowego stylu życia","rozumienie diagnoz medycznych"],1],
+["Stygmatyzacja strukturalna w gabinecie przejawia się przez:",["stosowanie język skoncentrowany na osobie przez cały zespół","fotele bez podłokietników i wagę widoczną dla wszystkich","pytania otwarte zamiast zamkniętych","wspólne ustalanie celów z pacjentem"],1],
+["Pytanie ile waży Pani i co je na początku wizyty:",["jest diagnostycznie neutralne","sugeruje, że masa ciała i dieta są centrum wizyty, a nie pacjentka","jest przykładem komunikacja skoncentrowana na pacjencie","pomaga zbudować przymierze terapeutyczne"],1],
+["Komunikat pana dieta to problem:",["jest neutralny, bo dotyczy diety, a nie pacjenta","pośrednio ocenia pacjenta przez ocenę jego zachowań","jest wspierający, bo jest bezpośredni","jest przykładem obiektywnej obserwacji klinicznej"],1],
+["Przyjazny ton podczas rozmowy o wadze:",["zawsze neutralizuje stygmatyzujący przekaz","nie neutralizuje treści, pacjent słyszy przekaz, a nie tylko ton","jest ważniejszy niż treść komunikatu","sprawia, że stygmatyzacja przestaje mieć znaczenie"],1],
+["Komunikat proszę się nie martwić, da się to zmienić:",["jest zawsze empatyczny i wspierający","może bagatelizować uczucia pacjenta, choć intencja jest wspierająca","jest przykładem komunikacja skoncentrowana na pacjencie","jest neutralnym zdaniem budującym pewność siebie"],1],
+["Cytowanie statystyk zdrowotnych bez dialogu:",["jest standardowym informowaniem o ryzyku","może działać jak groźba i wywoływać lęk zamiast motywacji","jest neutralnym przekazem edukacyjnym","buduje świadomość zdrowotną pacjenta"],1],
+["Komunikat musimy coś z tym zrobić jest problematyczny, ponieważ:",["jest sformułowany w liczbie mnogiej","zakłada wspólny cel bez pytania pacjenta o jego priorytety","jest zbyt bezpośredni","brzmi nakazowo"],1],
+["Zdanie każdy może schudnąć przy odpowiedniej diecie:",["motywuje i jest oparte na dowodach","ignoruje uwarunkowania genetyczne, metaboliczne i społeczne otyłości","jest neutralne klinicznie","jest pomocne w budowaniu motywacji"],1],
+["Zacznijmy od małych kroków, każdy może tyle zrobić jest:",["zawsze wspierające i realistyczne","potencjalnie patronizujące jeśli nie poprzedzone pytaniem o preferencje pacjenta","przykładem komunikacja skoncentrowana na pacjencie","zdaniem neutralnym bez ładunku wartościującego"],1],
+["Informowanie pacjenta o konsekwencjach zdrowotnych bez empatii i dialogu:",["jest obowiązkiem informacyjnym specjalisty","może działać jak alarmizm zwiększający lęk zamiast motywacji","jest zawsze neutralne, bo oparte na faktach","jest standardem komunikacji profilaktycznej"],1],
+["Przymierze terapeutyczne to:",["zaufanie pacjenta do kompetencji specjalisty","relacja obustronna: współpraca, szacunek i wspólne podejmowanie decyzji","akceptacja przez pacjenta zaleceń leczniczych","zgoda na leczenie farmakologiczne lub chirurgiczne"],1],
+["Dokumentacja kliniczna z wpisem brak motywacji do zmiany po jednej wizycie:",["jest rzetelną oceną gotowości do zmiany","jest przykładem stygmatyzacja strukturalna wpływającej na kolejnych specjalistów","jest standardową notą kliniczną","jest wyłącznie subiektywnym komentarzem bez dalszych skutków"],1],
+["Uprzedzenie wobec masy ciała dotyczy:",["wyłącznie gabinetów dietetycznych i psychiatrycznych","wszystkich specjalności medycznych niezależnie od sektora","przede wszystkim specjalistów bez wykształcenia z zakresu komunikacji","wyłącznie krajów anglojęzycznych"],1],
+["Środowisko gabinetu może stygmatyzować:",["tylko jeśli specjalista używa złego języka","zanim padnie pierwsze słowo, przez bariery fizyczne i wizualne","wyłącznie gdy jest zaniedbane estetycznie","jedynie w przypadku gabinetów publicznych"],1],
+["Nowoczesne metody leczenia otyłości eliminują potrzebę niestygmatyzującej komunikacji:",["tak, skuteczność leczenia zastępuje jakość relacji","nie, komunikacja oparta na szacunku jest konieczna niezależnie od stosowanej metody","tak, ale tylko w przypadku farmakoterapii","nie, ale wyłącznie w zakresie wsparcia psychologicznego"],1],
+["Pytanie co jest dla Pana najważniejsze jest skuteczne, ponieważ:",["jest krótkie i łatwe do odpowiedzi","oddaje kontrolę pacjentowi i buduje partnerstwo terapeutyczne","pomija temat masy ciała","jest pytaniem zamkniętym"],1],
+].map(([q,opts,c],i)=>qblock('qk',i+1,q,opts,c)).join('')}
+<div class="cw" style="margin-top:1.5rem">
+  <div class="lbl">Pytanie refleksyjne na zakończenie</div>
+  <p style="font-size:20px;font-weight:600;color:var(--g);margin-top:.25rem">Pomyśl o jednej rzeczy, którą zmienisz w swoim języku lub postawie po dzisiejszych zajęciach.</p>
+</div>
+<div class="cs" style="margin-top:1rem">
+  <div class="lbl">Literatura</div>
+  <ul>
+    <li>Puhl R.M., Heuer C.A. (2009). The Stigma of Obesity. Obesity, 17(5), 941–964.</li>
+    <li>Rubino F. i in. (2020). Joint consensus statement for ending stigma of obesity. Nature Medicine, 26, 485–497.</li>
+    <li>Gudzune K.A. i in. (2013). Perceived judgment about weight. Preventive Medicine, 57(4), 360–364.</li>
+    <li>Alberga A.S. i in. (2019). Uprzedzenie wobec masy ciała reduction in health professionals. Clinical Obesity, 9(5).</li>
+  </ul>
+</div>
+`}
+];
+
+let cur=0; const done=new Set();
+function buildNav(){
+  document.getElementById('navDots').innerHTML=S.map((s,i)=>`<button class="nd${i===0?' active':''}" id="dot${i}" onclick="goTo(${i})">${i+1}</button>`).join('');
+}
+function goTo(idx){done.add(cur);cur=idx;render();}
+function nav(dir){done.add(cur);cur=Math.max(0,Math.min(S.length-1,cur+dir));render();}
+function render(){
+  document.getElementById('content').innerHTML=S[cur].html();
+  document.querySelectorAll('.nd').forEach((d,i)=>{d.className='nd'+(i===cur?' active':done.has(i)&&i!==cur?' done':'');});
+  document.getElementById('pf').style.width=(cur/(S.length-1)*100)+'%';
+  document.getElementById('tbadge').textContent=S[cur].time;
+  document.getElementById('blbl').textContent=S[cur].label;
+  document.getElementById('bprev').disabled=cur===0;
+  document.getElementById('bnext').textContent=cur===S.length-1?'Koniec':'Następny \u2192';
+  window.scrollTo(0,0);
+}
+buildNav();render();
+</script>
+</body>
+</html>
